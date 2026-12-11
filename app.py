@@ -67,52 +67,29 @@ div[data-testid="stFileUploader"]{background:#10090c;border:1px dashed #8d3a47;b
 st.markdown(f"<style>{CSS}</style>", unsafe_allow_html=True)
 
 def face_data_uri():
-    # Original J.A.R.V.I.S. android portrait, drawn as inline SVG so the
-    # talking-mouth overlay can sit precisely over the robot's mouth.
-    robot_svg = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 420">
+    # Silver-and-crimson angular J.A.R.V.I.S. mask, matching the supplied reference.
+    robot_svg = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 337 345">
       <defs>
-        <linearGradient id="shell" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#f5c7c8"/><stop offset=".22" stop-color="#7e2632"/>
-          <stop offset=".55" stop-color="#24151b"/><stop offset=".82" stop-color="#a53a48"/>
-          <stop offset="1" stop-color="#170b10"/>
-        </linearGradient>
-        <linearGradient id="face" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#d9aeb0"/><stop offset=".35" stop-color="#65434a"/>
-          <stop offset="1" stop-color="#171116"/>
-        </linearGradient>
-        <linearGradient id="red" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#ffb0a8"/><stop offset=".45" stop-color="#ff344c"/>
-          <stop offset="1" stop-color="#6d1022"/>
-        </linearGradient>
-        <radialGradient id="eye"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#ffb4ae"/>
-          <stop offset=".65" stop-color="#ff304b"/><stop offset="1" stop-color="#8d1028"/></radialGradient>
-        <filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <linearGradient id="s" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".25" stop-color="#68727d"/><stop offset=".5" stop-color="#171b22"/><stop offset=".72" stop-color="#dce1e5"/><stop offset="1" stop-color="#171b22"/></linearGradient>
+        <linearGradient id="d" x2="0" y2="1"><stop stop-color="#727c86"/><stop offset=".5" stop-color="#171a20"/><stop offset="1" stop-color="#050609"/></linearGradient>
+        <filter id="g"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
       </defs>
-      <ellipse cx="240" cy="397" rx="154" ry="20" fill="#ff263b" opacity=".13"/>
-      <path d="M130 405 L147 335 Q160 310 202 302 L278 302 Q320 310 333 335 L350 405Z" fill="url(#shell)" stroke="#d74a59" stroke-width="3"/>
-      <path d="M192 330 L240 365 L288 330 L278 405 L202 405Z" fill="#100d12" stroke="#8e3442" stroke-width="3"/>
-      <path d="M215 326 L240 348 L265 326" fill="none" stroke="#ff5b67" stroke-width="4"/>
-      <path d="M105 112 Q111 34 240 28 Q369 34 375 112 L361 270 Q348 330 240 345 Q132 330 119 270Z" fill="url(#shell)" stroke="#f06470" stroke-width="4"/>
-      <path d="M125 125 Q140 57 240 55 Q340 57 355 125 L341 256 Q327 302 240 316 Q153 302 139 256Z" fill="url(#face)" stroke="#3d2028" stroke-width="5"/>
-      <path d="M106 128 L75 148 L83 235 L123 255 L132 218 L119 176Z" fill="#32151e" stroke="#c04453" stroke-width="5"/>
-      <path d="M374 128 L405 148 L397 235 L357 255 L348 218 L361 176Z" fill="#32151e" stroke="#c04453" stroke-width="5"/>
-      <path d="M82 168 L112 179 M398 168 L368 179" stroke="#ff5260" stroke-width="6" filter="url(#glow)"/>
-      <path d="M149 166 Q183 136 218 165 L207 191 Q178 204 151 187Z" fill="#100d12" stroke="#a94a57" stroke-width="4"/>
-      <path d="M262 165 Q297 136 331 166 L329 187 Q302 204 273 191Z" fill="#100d12" stroke="#a94a57" stroke-width="4"/>
-      <path d="M157 174 Q184 153 211 174" fill="none" stroke="#ff5664" stroke-width="5" filter="url(#glow)"/>
-      <path d="M269 174 Q296 153 323 174" fill="none" stroke="#ff5664" stroke-width="5" filter="url(#glow)"/>
-      <ellipse cx="184" cy="178" rx="15" ry="8" fill="url(#eye)" filter="url(#glow)"/>
-      <ellipse cx="296" cy="178" rx="15" ry="8" fill="url(#eye)" filter="url(#glow)"/>
-      <path d="M240 184 L224 236 L240 247 L256 236Z" fill="#25141b" stroke="#9b4652" stroke-width="3"/>
-      <path d="M216 246 L240 256 L264 246" fill="none" stroke="#ff6873" stroke-width="3"/>
-      <path d="M174 254 Q190 240 207 250 L214 276 Q194 288 176 274Z" fill="#28151c" stroke="#a74754" stroke-width="3"/>
-      <path d="M306 254 Q290 240 273 250 L266 276 Q286 288 304 274Z" fill="#28151c" stroke="#a74754" stroke-width="3"/>
-      <path d="M196 278 Q240 292 284 278 L274 304 Q240 319 206 304Z" fill="#1a1015" stroke="#d24b5b" stroke-width="3"/>
-      <path d="M207 285 Q240 292 273 285" fill="none" stroke="#ff7b80" stroke-width="3"/>
-      <path d="M130 100 L170 78 L196 82 M350 100 L310 78 L284 82" fill="none" stroke="#ff5262" stroke-width="4" opacity=".8"/>
-      <path d="M145 65 L165 48 L185 48 M335 65 L315 48 L295 48" fill="none" stroke="#e35a68" stroke-width="3"/>
-      <circle cx="240" cy="39" r="7" fill="#ff5260" filter="url(#glow)"/>
-      <path d="M116 276 L140 292 M364 276 L340 292" stroke="#ff5664" stroke-width="5"/>
+      <path d="M91 25 Q47 91 43 167 Q44 238 86 292 L75 202 Q62 119 91 25 M246 25 Q290 91 294 167 Q293 238 251 292 L262 202 Q275 119 246 25" fill="url(#s)" stroke="#dce2e8" stroke-width="3"/>
+      <path d="M94 49 Q111 7 168 5 Q225 7 242 49 L263 130 L244 238 Q225 294 168 321 Q111 294 92 238 L73 130Z" fill="url(#s)" stroke="#e5e9ed" stroke-width="3"/>
+      <path d="M105 51 Q126 20 168 19 Q210 20 231 51 L247 131 L230 225 Q213 278 168 299 Q123 278 106 225 L89 131Z" fill="url(#d)" stroke="#343b44" stroke-width="4"/>
+      <path d="M105 57 Q126 28 153 27 L166 105 L137 130 Q111 104 105 57 M231 57 Q210 28 183 27 L170 105 L199 130 Q225 104 231 57" fill="url(#s)" stroke="#151920" stroke-width="5"/>
+      <path d="M168 7 L168 166" stroke="#ff203b" stroke-width="11" filter="url(#g)"/><path d="M168 8 L168 160" stroke="#ffb7b8" stroke-width="2"/>
+      <path d="M94 80 Q119 117 151 139 L168 163 L185 139 Q217 117 242 80" fill="none" stroke="#080a0f" stroke-width="12"/>
+      <path d="M87 155 L137 143 L162 167 L143 190 L98 180Z M249 155 L199 143 L174 167 L193 190 L238 180Z" fill="#080a0e" stroke="#9ca6b0" stroke-width="3"/>
+      <path d="M96 166 L135 157 L151 170 L137 178 L105 175Z M240 166 L201 157 L185 170 L199 178 L231 175Z" fill="#ff203b" filter="url(#g)"/>
+      <path d="M101 166 L135 160 L146 169 M235 166 L201 160 L190 169" fill="none" stroke="#fff" stroke-width="2"/>
+      <path d="M96 188 L137 197 L151 239 L119 262 L92 225Z M240 188 L199 197 L185 239 L217 262 L244 225Z" fill="url(#s)" stroke="#151920" stroke-width="4"/>
+      <path d="M168 160 L151 218 L168 243 L185 218Z" fill="url(#s)" stroke="#151920" stroke-width="3"/><path d="M168 168 L168 231" stroke="#ff263e" stroke-width="3" filter="url(#g)"/>
+      <path d="M125 239 L151 247 L168 252 L185 247 L211 239 L198 282 L168 301 L138 282Z" fill="url(#s)" stroke="#101319" stroke-width="4"/>
+      <path d="M145 256 Q168 262 191 256 L188 269 Q168 275 148 269Z" fill="#030407" stroke="#aeb7c0" stroke-width="2"/>
+      <path d="M150 258 Q168 262 186 258" fill="none" stroke="#ff3549" stroke-width="2" filter="url(#g)"/>
+      <path d="M157 278 L157 292 L168 299 L179 292 L179 278 M162 281 L162 293 M174 281 L174 293" fill="none" stroke="#aeb7c0" stroke-width="2"/>
+      <path d="M87 202 L111 247 L132 267 M249 202 L225 247 L204 267" fill="none" stroke="#ff263e" stroke-width="3" filter="url(#g)"/>
     </svg>"""
     return "data:image/svg+xml;base64," + base64.b64encode(robot_svg.encode("utf-8")).decode("ascii")
 
@@ -167,7 +144,7 @@ def render_neural_core(face_uri, audio_b64=None):
       .mouth:before{content:"";position:absolute;left:0;right:0;top:1px;height:8px;
         border-radius:50% 50% 42% 42%;background:linear-gradient(180deg,#ff9b9b,#b83243 75%,#5e1420);
         clip-path:polygon(0 0,100% 0,85% 70%,50% 100%,15% 70%)}
-      .mouth:after{content:"";position:absolute;left:5px;right:5px;top:6px;height:11px;
+      .mouth:after{content:"";position:absolute;left:5px;right:5px;top:2px;height:9px;
         border-radius:8% 8% 50% 50%;background:linear-gradient(180deg,#180307,#050204);
         border:1px solid #ff6875;transform:scaleY(var(--jaw));transform-origin:top center}
       .core.speaking .mouth{opacity:1;filter:drop-shadow(0 0 9px #ff3347)}
