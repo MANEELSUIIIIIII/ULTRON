@@ -67,29 +67,47 @@ div[data-testid="stFileUploader"]{background:#10090c;border:1px dashed #8d3a47;b
 st.markdown(f"<style>{CSS}</style>", unsafe_allow_html=True)
 
 def face_data_uri():
-    # Silver-and-crimson angular J.A.R.V.I.S. mask, matching the supplied reference.
-    robot_svg = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 337 345">
+    # Angular charcoal-and-crimson J.A.R.V.I.S. mask, based on the operator's latest reference.
+    # The mouth opening is part of this SVG so speech animation stays inside the actual face.
+    robot_svg = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 376 422">
       <defs>
-        <linearGradient id="s" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".25" stop-color="#68727d"/><stop offset=".5" stop-color="#171b22"/><stop offset=".72" stop-color="#dce1e5"/><stop offset="1" stop-color="#171b22"/></linearGradient>
-        <linearGradient id="d" x2="0" y2="1"><stop stop-color="#727c86"/><stop offset=".5" stop-color="#171a20"/><stop offset="1" stop-color="#050609"/></linearGradient>
-        <filter id="g"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <linearGradient id="shell" x1="0" y1="0" x2="1" y2="1">
+          <stop stop-color="#f4f7fa"/><stop offset=".18" stop-color="#7c8792"/>
+          <stop offset=".48" stop-color="#252d37"/><stop offset=".78" stop-color="#111821"/><stop offset="1" stop-color="#e1e7ed"/>
+        </linearGradient>
+        <linearGradient id="face" x1="0" y1="0" x2=".8" y2="1">
+          <stop stop-color="#66717e"/><stop offset=".32" stop-color="#202832"/><stop offset=".72" stop-color="#090e15"/><stop offset="1" stop-color="#303a46"/>
+        </linearGradient>
+        <linearGradient id="blade" x1="0" y1="0" x2="1" y2="1">
+          <stop stop-color="#f6fbff"/><stop offset=".28" stop-color="#64717e"/><stop offset=".62" stop-color="#171e27"/><stop offset="1" stop-color="#d9e0e8"/>
+        </linearGradient>
+        <filter id="redGlow" x="-80%" y="-80%" width="260%" height="260%">
+          <feGaussianBlur stdDeviation="4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <clipPath id="faceClip"><path d="M83 83 Q103 18 188 10 Q273 18 293 83 L314 193 L287 310 Q258 378 188 414 Q118 378 89 310 L62 193Z"/></clipPath>
       </defs>
-      <path d="M91 25 Q47 91 43 167 Q44 238 86 292 L75 202 Q62 119 91 25 M246 25 Q290 91 294 167 Q293 238 251 292 L262 202 Q275 119 246 25" fill="url(#s)" stroke="#dce2e8" stroke-width="3"/>
-      <path d="M94 49 Q111 7 168 5 Q225 7 242 49 L263 130 L244 238 Q225 294 168 321 Q111 294 92 238 L73 130Z" fill="url(#s)" stroke="#e5e9ed" stroke-width="3"/>
-      <path d="M105 51 Q126 20 168 19 Q210 20 231 51 L247 131 L230 225 Q213 278 168 299 Q123 278 106 225 L89 131Z" fill="url(#d)" stroke="#343b44" stroke-width="4"/>
-      <path d="M105 57 Q126 28 153 27 L166 105 L137 130 Q111 104 105 57 M231 57 Q210 28 183 27 L170 105 L199 130 Q225 104 231 57" fill="url(#s)" stroke="#151920" stroke-width="5"/>
-      <path d="M168 7 L168 166" stroke="#ff203b" stroke-width="11" filter="url(#g)"/><path d="M168 8 L168 160" stroke="#ffb7b8" stroke-width="2"/>
-      <path d="M94 80 Q119 117 151 139 L168 163 L185 139 Q217 117 242 80" fill="none" stroke="#080a0f" stroke-width="12"/>
-      <path d="M87 155 L137 143 L162 167 L143 190 L98 180Z M249 155 L199 143 L174 167 L193 190 L238 180Z" fill="#080a0e" stroke="#9ca6b0" stroke-width="3"/>
-      <path d="M96 166 L135 157 L151 170 L137 178 L105 175Z M240 166 L201 157 L185 170 L199 178 L231 175Z" fill="#ff203b" filter="url(#g)"/>
-      <path d="M101 166 L135 160 L146 169 M235 166 L201 160 L190 169" fill="none" stroke="#fff" stroke-width="2"/>
-      <path d="M96 188 L137 197 L151 239 L119 262 L92 225Z M240 188 L199 197 L185 239 L217 262 L244 225Z" fill="url(#s)" stroke="#151920" stroke-width="4"/>
-      <path d="M168 160 L151 218 L168 243 L185 218Z" fill="url(#s)" stroke="#151920" stroke-width="3"/><path d="M168 168 L168 231" stroke="#ff263e" stroke-width="3" filter="url(#g)"/>
-      <path d="M125 239 L151 247 L168 252 L185 247 L211 239 L198 282 L168 301 L138 282Z" fill="url(#s)" stroke="#101319" stroke-width="4"/>
-      <path d="M145 256 Q168 262 191 256 L188 269 Q168 275 148 269Z" fill="#030407" stroke="#aeb7c0" stroke-width="2"/>
-      <path d="M150 258 Q168 262 186 258" fill="none" stroke="#ff3549" stroke-width="2" filter="url(#g)"/>
-      <path d="M157 278 L157 292 L168 299 L179 292 L179 278 M162 281 L162 293 M174 281 L174 293" fill="none" stroke="#aeb7c0" stroke-width="2"/>
-      <path d="M87 202 L111 247 L132 267 M249 202 L225 247 L204 267" fill="none" stroke="#ff263e" stroke-width="3" filter="url(#g)"/>
+      <path d="M98 24 Q46 91 36 187 Q39 292 100 389 L81 270 Q67 151 98 24Z" fill="url(#blade)" stroke="#dce4ec" stroke-width="4"/>
+      <path d="M278 24 Q330 91 340 187 Q337 292 276 389 L295 270 Q309 151 278 24Z" fill="url(#blade)" stroke="#dce4ec" stroke-width="4"/>
+      <path d="M83 83 Q103 18 188 10 Q273 18 293 83 L314 193 L287 310 Q258 378 188 414 Q118 378 89 310 L62 193Z" fill="url(#shell)" stroke="#f0f4f7" stroke-width="4"/>
+      <path d="M97 88 Q116 34 188 27 Q260 34 279 88 L296 191 L270 300 Q244 359 188 389 Q132 359 106 300 L80 191Z" fill="url(#face)" stroke="#111820" stroke-width="8"/>
+      <path d="M116 68 L177 34 L188 160 L143 207 L104 166Z M260 68 L199 34 L188 160 L233 207 L272 166Z" fill="url(#blade)" stroke="#0a1017" stroke-width="8"/>
+      <path d="M188 3 L188 183" stroke="#ff5365" stroke-width="3" opacity=".8"/>
+      <path d="M102 105 Q133 153 177 183 L188 198 L199 183 Q243 153 274 105" fill="none" stroke="#080d14" stroke-width="17"/>
+      <path d="M94 202 L157 190 L181 217 L155 248 L108 236Z M282 202 L219 190 L195 217 L221 248 L268 236Z" fill="#080c12" stroke="#9ba6b1" stroke-width="5"/>
+      <path d="M108 211 L156 202 L171 218 L151 235 L119 229Z M268 211 L220 202 L205 218 L225 235 L257 229Z" fill="#ff1739" filter="url(#redGlow)"/>
+      <path d="M114 213 L156 206 L169 218 M262 213 L220 206 L207 218" fill="none" stroke="#fff" stroke-width="2.5"/>
+      <path d="M101 251 L159 255 L176 289 L146 325 L108 295Z M275 251 L217 255 L200 289 L230 325 L268 295Z" fill="url(#blade)" stroke="#101720" stroke-width="5"/>
+      <path d="M105 263 L126 323 L157 351 M271 263 L250 323 L219 351" fill="none" stroke="#ff2946" stroke-width="4" filter="url(#redGlow)"/>
+      <path d="M188 190 L164 260 L188 280 L212 260Z" fill="#111923" stroke="#7f8b98" stroke-width="4"/>
+      <path d="M160 284 Q188 294 216 284" fill="none" stroke="#ff334d" stroke-width="4" filter="url(#redGlow)"/>
+      <g id="mouth-opening">
+        <path d="M145 300 Q188 313 231 300 L220 330 Q188 347 156 330Z" fill="#03060b" stroke="#9aa6b2" stroke-width="5"/>
+        <path d="M157 307 Q188 316 219 307 L211 323 Q188 334 165 323Z" fill="#05080d"/>
+        <path d="M164 309 Q188 316 212 309" fill="none" stroke="#ff354d" stroke-width="3" filter="url(#redGlow)"/>
+      </g>
+      <path d="M131 332 L145 375 L188 399 L231 375 L245 332 L218 345 L188 351 L158 345Z" fill="url(#shell)" stroke="#0a1119" stroke-width="5"/>
+      <path d="M174 360 L174 385 M184 363 L184 391 M194 363 L194 391 M204 360 L204 385" stroke="#b9c5d0" stroke-width="3"/>
+      <path d="M84 191 L102 265 M292 191 L274 265" stroke="#f3f6fa" stroke-width="3" opacity=".65"/>
     </svg>"""
     return "data:image/svg+xml;base64," + base64.b64encode(robot_svg.encode("utf-8")).decode("ascii")
 
@@ -137,17 +155,8 @@ def render_neural_core(face_uri, audio_b64=None):
       .avatar{display:block;width:min(76%,440px);height:410px;object-fit:contain;
         filter:drop-shadow(0 0 22px #ff263c70);animation:float 4s ease-in-out infinite,glow 3s ease-in-out infinite}
       .avatar-fallback{font-size:230px;color:#ff4559;text-shadow:0 0 45px #ff3347}
-      /* Audio-driven mouth overlay: the opening follows the spoken audio level. */
-      .mouth{position:absolute;left:50%;top:64%;transform:translate(-50%,-50%);
-        width:58px;height:19px;z-index:4;opacity:.94;pointer-events:none;
-        filter:drop-shadow(0 0 5px #ff5260);--jaw:.08}
-      .mouth:before{content:"";position:absolute;left:0;right:0;top:1px;height:8px;
-        border-radius:50% 50% 42% 42%;background:linear-gradient(180deg,#ff9b9b,#b83243 75%,#5e1420);
-        clip-path:polygon(0 0,100% 0,85% 70%,50% 100%,15% 70%)}
-      .mouth:after{content:"";position:absolute;left:5px;right:5px;top:2px;height:9px;
-        border-radius:8% 8% 50% 50%;background:linear-gradient(180deg,#180307,#050204);
-        border:1px solid #ff6875;transform:scaleY(var(--jaw));transform-origin:top center}
-      .core.speaking .mouth{opacity:1;filter:drop-shadow(0 0 9px #ff3347)}
+      /* The mouth is drawn inside the SVG face; no floating overlay is used. */
+      .avatar{transform-origin:50% 50%}
       .name{z-index:3;font:600 14px monospace;letter-spacing:9px;color:#fff;text-shadow:0 0 14px #ff3548}
       .state{z-index:3;margin-top:11px;color:#ff827d;font:600 10px monospace;letter-spacing:5px}
       .wave{height:38px;display:flex;align-items:center;justify-content:center;gap:3px;z-index:3;margin-top:7px}
@@ -162,14 +171,17 @@ def render_neural_core(face_uri, audio_b64=None):
       @media(max-width:700px){.core{height:470px}.avatar-zone{height:330px}.avatar{height:320px}.rings{width:300px;height:300px}.label{font-size:9px}}
     </style></head><body>
       <div class="core" id="core"><div class="label">J.A.R.V.I.S. // NEURAL INTERFACE</div>
-      <div class="rings"></div><div class="avatar-zone">FACE_HERE<div class="mouth" id="mouth"></div></div>
+      <div class="rings"></div><div class="avatar-zone">FACE_HERE</div>
       <div class="name">J . A . R . V . I . S .</div><div class="state" id="state">SYSTEMS NOMINAL</div>
       <div class="wave">WAVE_HERE</div></div>AUDIO_HERE
       <script>
         const a=document.getElementById('voice'),c=document.getElementById('core');
-        const s=document.getElementById('state'),m=document.getElementById('mouth');
+        const s=document.getElementById('state'),m=document.getElementById('mouth-opening');
         let raf=0,ctx=null,analyser=null,source=null,data=null;
-        function relaxMouth(){if(m)m.style.setProperty('--jaw','.08');}
+        function setMouth(open){
+          if(m)m.setAttribute('transform','translate(0 323) scale(1 '+open+') translate(0 -323)');
+        }
+        function relaxMouth(){setMouth(.08);}
         function stopTalking(label){
           c.classList.remove('speaking');s.textContent=label;
           if(raf)cancelAnimationFrame(raf);raf=0;relaxMouth();
@@ -181,7 +193,7 @@ def render_neural_core(face_uri, audio_b64=None):
           const rms=Math.sqrt(sum/data.length);
           // Smooth, speech-reactive jaw movement rather than a looping mouth animation.
           const open=Math.max(.08,Math.min(1.15,(rms-.012)*7.2));
-          m.style.setProperty('--jaw',String(open));
+          setMouth(open);
           raf=requestAnimationFrame(animateMouth);
         }
         if(a){
