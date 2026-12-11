@@ -321,7 +321,7 @@ st.markdown(
 )
 
 # THREE-PANEL HUD
-left, centre, right = st.columns([1.02, 2.35, 1.25], gap="small")
+left, centre, right = st.columns([1.0, 2.15, 1.55], gap="small")
 with left:
     search_label = "ENABLED" if st.session_state.get("live_search_enabled") else "UNAVAILABLE"
     search_class = "ok" if st.session_state.get("live_search_enabled") else ""
@@ -350,15 +350,16 @@ with centre:
     face = face_data_uri()
     render_neural_core(face, st.session_state.get("pending_audio_b64"))
     st.session_state.pop("pending_audio_b64", None)
-    st.markdown("#### Conversation")
-    for item in st.session_state.history[-8:]:
-        with st.chat_message(item["role"]):
-            st.write(item["text"])
     st.markdown('<div class="panel-title" style="margin-top:14px">UNIFIED COMMAND // SEARCH & CHAT</div>', unsafe_allow_html=True)
     st.caption("Type a message, attach files, or use the microphone — all in one command bar.")
 
 with right:
-    st.markdown('<div class="panel"><div class="panel-title">COMMUNICATIONS</div>', unsafe_allow_html=True)
+    st.markdown('<div class="panel-title">CONVERSATION</div>', unsafe_allow_html=True)
+    with st.container(height=430, border=True):
+        for item in st.session_state.history[-12:]:
+            with st.chat_message(item["role"]):
+                st.write(item["text"])
+    st.markdown('<div class="panel" style="margin-top:12px"><div class="panel-title">COMMUNICATIONS</div>', unsafe_allow_html=True)
     logs = st.session_state.get("system_log", []) or [(now.strftime("%H:%M:%S"), "J.A.R.V.I.S. interface initialised.")]
     noisy_events = {"Incoming operator command.", "Response delivered.", "Voice synthesis prepared."}
     useful_logs = [(stamp, message) for stamp, message in logs if message not in noisy_events]
