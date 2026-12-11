@@ -67,10 +67,54 @@ div[data-testid="stFileUploader"]{background:#10090c;border:1px dashed #8d3a47;b
 st.markdown(f"<style>{CSS}</style>", unsafe_allow_html=True)
 
 def face_data_uri():
-    if os.path.exists("face.png"):
-        with open("face.png", "rb") as image_file:
-            return "data:image/png;base64," + base64.b64encode(image_file.read()).decode("ascii")
-    return ""
+    # Original J.A.R.V.I.S. android portrait, drawn as inline SVG so the
+    # talking-mouth overlay can sit precisely over the robot's mouth.
+    robot_svg = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 420">
+      <defs>
+        <linearGradient id="shell" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#f5c7c8"/><stop offset=".22" stop-color="#7e2632"/>
+          <stop offset=".55" stop-color="#24151b"/><stop offset=".82" stop-color="#a53a48"/>
+          <stop offset="1" stop-color="#170b10"/>
+        </linearGradient>
+        <linearGradient id="face" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#d9aeb0"/><stop offset=".35" stop-color="#65434a"/>
+          <stop offset="1" stop-color="#171116"/>
+        </linearGradient>
+        <linearGradient id="red" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ffb0a8"/><stop offset=".45" stop-color="#ff344c"/>
+          <stop offset="1" stop-color="#6d1022"/>
+        </linearGradient>
+        <radialGradient id="eye"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#ffb4ae"/>
+          <stop offset=".65" stop-color="#ff304b"/><stop offset="1" stop-color="#8d1028"/></radialGradient>
+        <filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <ellipse cx="240" cy="397" rx="154" ry="20" fill="#ff263b" opacity=".13"/>
+      <path d="M130 405 L147 335 Q160 310 202 302 L278 302 Q320 310 333 335 L350 405Z" fill="url(#shell)" stroke="#d74a59" stroke-width="3"/>
+      <path d="M192 330 L240 365 L288 330 L278 405 L202 405Z" fill="#100d12" stroke="#8e3442" stroke-width="3"/>
+      <path d="M215 326 L240 348 L265 326" fill="none" stroke="#ff5b67" stroke-width="4"/>
+      <path d="M105 112 Q111 34 240 28 Q369 34 375 112 L361 270 Q348 330 240 345 Q132 330 119 270Z" fill="url(#shell)" stroke="#f06470" stroke-width="4"/>
+      <path d="M125 125 Q140 57 240 55 Q340 57 355 125 L341 256 Q327 302 240 316 Q153 302 139 256Z" fill="url(#face)" stroke="#3d2028" stroke-width="5"/>
+      <path d="M106 128 L75 148 L83 235 L123 255 L132 218 L119 176Z" fill="#32151e" stroke="#c04453" stroke-width="5"/>
+      <path d="M374 128 L405 148 L397 235 L357 255 L348 218 L361 176Z" fill="#32151e" stroke="#c04453" stroke-width="5"/>
+      <path d="M82 168 L112 179 M398 168 L368 179" stroke="#ff5260" stroke-width="6" filter="url(#glow)"/>
+      <path d="M149 166 Q183 136 218 165 L207 191 Q178 204 151 187Z" fill="#100d12" stroke="#a94a57" stroke-width="4"/>
+      <path d="M262 165 Q297 136 331 166 L329 187 Q302 204 273 191Z" fill="#100d12" stroke="#a94a57" stroke-width="4"/>
+      <path d="M157 174 Q184 153 211 174" fill="none" stroke="#ff5664" stroke-width="5" filter="url(#glow)"/>
+      <path d="M269 174 Q296 153 323 174" fill="none" stroke="#ff5664" stroke-width="5" filter="url(#glow)"/>
+      <ellipse cx="184" cy="178" rx="15" ry="8" fill="url(#eye)" filter="url(#glow)"/>
+      <ellipse cx="296" cy="178" rx="15" ry="8" fill="url(#eye)" filter="url(#glow)"/>
+      <path d="M240 184 L224 236 L240 247 L256 236Z" fill="#25141b" stroke="#9b4652" stroke-width="3"/>
+      <path d="M216 246 L240 256 L264 246" fill="none" stroke="#ff6873" stroke-width="3"/>
+      <path d="M174 254 Q190 240 207 250 L214 276 Q194 288 176 274Z" fill="#28151c" stroke="#a74754" stroke-width="3"/>
+      <path d="M306 254 Q290 240 273 250 L266 276 Q286 288 304 274Z" fill="#28151c" stroke="#a74754" stroke-width="3"/>
+      <path d="M196 278 Q240 292 284 278 L274 304 Q240 319 206 304Z" fill="#1a1015" stroke="#d24b5b" stroke-width="3"/>
+      <path d="M207 285 Q240 292 273 285" fill="none" stroke="#ff7b80" stroke-width="3"/>
+      <path d="M130 100 L170 78 L196 82 M350 100 L310 78 L284 82" fill="none" stroke="#ff5262" stroke-width="4" opacity=".8"/>
+      <path d="M145 65 L165 48 L185 48 M335 65 L315 48 L295 48" fill="none" stroke="#e35a68" stroke-width="3"/>
+      <circle cx="240" cy="39" r="7" fill="#ff5260" filter="url(#glow)"/>
+      <path d="M116 276 L140 292 M364 276 L340 292" stroke="#ff5664" stroke-width="5"/>
+    </svg>"""
+    return "data:image/svg+xml;base64," + base64.b64encode(robot_svg.encode("utf-8")).decode("ascii")
 
 def wave_html():
     return '<div class="wave">' + "".join("<i></i>" for _ in range(42)) + "</div>"
@@ -117,7 +161,7 @@ def render_neural_core(face_uri, audio_b64=None):
         filter:drop-shadow(0 0 22px #ff263c70);animation:float 4s ease-in-out infinite,glow 3s ease-in-out infinite}
       .avatar-fallback{font-size:230px;color:#ff4559;text-shadow:0 0 45px #ff3347}
       /* Audio-driven mouth overlay: the opening follows the spoken audio level. */
-      .mouth{position:absolute;left:50%;top:71%;transform:translate(-50%,-50%);
+      .mouth{position:absolute;left:50%;top:64%;transform:translate(-50%,-50%);
         width:58px;height:19px;z-index:4;opacity:.94;pointer-events:none;
         filter:drop-shadow(0 0 5px #ff5260);--jaw:.08}
       .mouth:before{content:"";position:absolute;left:0;right:0;top:1px;height:8px;
