@@ -13,11 +13,11 @@ from google import genai
 from google.genai import types
 from gtts import gTTS
 
-st.set_page_config(page_title="ULTRON 2.0 | J.A.R.V.I.S.", page_icon="🤖", layout="wide", initial_sidebar_state="collapsed")
+st.set_page_config(page_title="J.A.R.V.I.S. | PERSONAL AI", page_icon="🤖", layout="wide", initial_sidebar_state="collapsed")
 
 CREATOR = "MANEEL"
 MODEL = st.secrets.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
-SYSTEM = f"""You are J.A.R.V.I.S., the personal AI assistant inside ULTRON 2.0.
+SYSTEM = f"""You are J.A.R.V.I.S., the personal AI assistant inside J.A.R.V.I.S..
 You were created for {CREATOR}. Your personality is composed, precise, warm,
 quietly confident, and lightly witty, with a polished British assistant style.
 Address the user as 'sir' naturally, but do not force it into every sentence.
@@ -98,7 +98,7 @@ def speak_text(text):
 
 # LOGIN
 if "auth_user" not in st.session_state:
-    st.markdown('<div class="topbar"><div class="brand">ULTRON <small>MARK VIII // PERSONAL AI SYSTEM</small></div><div class="live-pill">SECURE ACCESS</div><div class="clock">SYSTEM LOCKED</div></div>', unsafe_allow_html=True)
+    st.markdown('<div class="topbar"><div class="brand">J.A.R.V.I.S. <small>PERSONAL AI SYSTEM</small></div><div class="live-pill">SECURE ACCESS</div><div class="clock">SYSTEM LOCKED</div></div>', unsafe_allow_html=True)
     st.markdown("### Authentication required")
     st.caption("J.A.R.V.I.S. core is standing by. Please sign in.")
     with st.form("login_form"):
@@ -149,7 +149,7 @@ if "client" not in st.session_state:
 # TOP BAR
 now = datetime.now()
 st.markdown(
-    f'<div class="topbar"><div class="brand">ULTRON <small>MARK VIII // PERSONAL AI SYSTEM</small></div>'
+    f'<div class="topbar"><div class="brand">J.A.R.V.I.S. <small>PERSONAL AI SYSTEM</small></div>'
     f'<div class="live-pill"><span class="status-dot">●</span> &nbsp; J.A.R.V.I.S. ONLINE</div>'
     f'<div class="clock">{now.strftime("%H:%M:%S")}<small>{now.strftime("%a // %d %b %Y").upper()}</small></div></div>',
     unsafe_allow_html=True,
@@ -180,7 +180,7 @@ with left:
         st.rerun()
 
 with centre:
-    st.markdown('<div class="center-stage"><div class="center-kicker">ULTRON // NEURAL INTERFACE</div>', unsafe_allow_html=True)
+    st.markdown('<div class="center-stage"><div class="center-kicker">J.A.R.V.I.S. // NEURAL INTERFACE</div>', unsafe_allow_html=True)
     face = face_data_uri()
     if face:
         st.markdown(f'<img src="{face}" style="width:min(82%,430px);height:390px;object-fit:contain;filter:drop-shadow(0 0 18px #ff263c55);">', unsafe_allow_html=True)
@@ -194,7 +194,7 @@ with centre:
 
 with right:
     st.markdown('<div class="panel"><div class="panel-title">COMMUNICATIONS</div>', unsafe_allow_html=True)
-    logs = st.session_state.get("system_log", []) or [(now.strftime("%H:%M:%S"), "ULTRON 2.0 interface initialised.")]
+    logs = st.session_state.get("system_log", []) or [(now.strftime("%H:%M:%S"), "J.A.R.V.I.S. interface initialised.")]
     for stamp, message in logs[-12:][::-1]:
         st.markdown(f'<div class="logline"><span class="logtime">SYS &nbsp;{stamp}</span>{message}</div>', unsafe_allow_html=True)
     st.markdown("</div>", unsafe_allow_html=True)
@@ -246,7 +246,7 @@ if prompt or voice_ready:
 # FOOTER + SETTINGS
 footer_left, footer_right = st.columns([3,1])
 with footer_left:
-    st.caption("ULTRON 2.0 // J.A.R.V.I.S. PERSONAL AI SYSTEM // SESSION-BASED MEMORY")
+    st.caption("J.A.R.V.I.S. // J.A.R.V.I.S. PERSONAL AI SYSTEM // SESSION-BASED MEMORY")
 with footer_right:
     if st.button("CLEAR SESSION", use_container_width=True):
         for key in ("client","chat","history","sent_files","system_log","last_audio_hash"):
