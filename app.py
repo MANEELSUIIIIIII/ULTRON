@@ -427,10 +427,40 @@ if prompt or chat_files or voice_ready:
                 st.session_state.pending_audio_b64 = make_speech_audio(reply)
             except Exception:
                 add_log("Voice synthesis unavailable; text response remains ready.")
-    except Exception:
-        reply = "My apologies, Sir. I was unable to complete that request. Please check the AI service connection and try again."
+    except Exception as first_error:
+        # If the model rejects Google Search grounding at request time, retry once
+        # with a standard Gemini chat so ordinary assistant requests still work.
+        retry_error = None
+        if st.session_state.get("live_search_enabled"):
+            try:
+                st.session_state.chat = st.session_state.client.chats.create(
+                    model=MODEL,
+                    config=types.GenerateContentConfig(system_instruction=SYSTEM),
+                )
+                st.session_state.live_search_enabled = False
+                with st.spinner("J.A.R.V.I.S. is reconnecting in standard assistant mode..."):
+                    retry_response = st.session_state.chat.send_message(request_parts)
+                reply = retry_response.text or "I have received your request, Sir, but I do not have a text response to provide."
+                add_log("Live Search was unavailable for this request. Switched to standard Gemini mode.")
+                st.session_state.history.append({"role":"assistant","text":reply})
+                if st.session_state.speak_replies:
+                    try:
+                        st.session_state.pending_audio_b64 = make_speech_audio(reply)
+                    except Exception:
+                        add_log("Voice synthesis unavailable; text response remains ready.")
+                st.rerun()
+            except Exception as fallback_error:
+                retry_error = fallback_error
+
+        error_detail = retry_error or first_error
+        safe_detail = f"{type(error_detail).__name__}: {str(error_detail)[:260]}"
+        reply = (
+            "My apologies, Sir. I could not reach the AI service, even after attempting "
+            "a standard-mode retry. Please check the API key, model availability, quota, "
+            "and connection. The technical error has been recorded in the Communications panel."
+        )
         st.session_state.history.append({"role":"assistant","text":reply})
-        add_log("AI request failed; operator can retry.")
+        add_log(f"AI request failed — {safe_detail}")
     st.rerun()
 
 # FOOTER + CONVERSATION TOOLS
