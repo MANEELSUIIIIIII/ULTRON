@@ -116,9 +116,17 @@ def render_neural_core(face_uri, audio_b64=None):
       .avatar{display:block;width:min(76%,440px);height:410px;object-fit:contain;
         filter:drop-shadow(0 0 22px #ff263c70);animation:float 4s ease-in-out infinite,glow 3s ease-in-out infinite}
       .avatar-fallback{font-size:230px;color:#ff4559;text-shadow:0 0 45px #ff3347}
-      .mouth-glow{position:absolute;left:50%;top:72%;transform:translate(-50%,-50%);
-        width:42px;height:5px;border-radius:50%;background:#ff3547;opacity:.45;filter:blur(5px);z-index:3}
-      .core.speaking .mouth-glow{animation:mouth .22s ease-in-out infinite alternate;opacity:1}
+      /* Audio-driven mouth overlay: the opening follows the spoken audio level. */
+      .mouth{position:absolute;left:50%;top:71%;transform:translate(-50%,-50%);
+        width:58px;height:19px;z-index:4;opacity:.94;pointer-events:none;
+        filter:drop-shadow(0 0 5px #ff5260);--jaw:.08}
+      .mouth:before{content:"";position:absolute;left:0;right:0;top:1px;height:8px;
+        border-radius:50% 50% 42% 42%;background:linear-gradient(180deg,#ff9b9b,#b83243 75%,#5e1420);
+        clip-path:polygon(0 0,100% 0,85% 70%,50% 100%,15% 70%)}
+      .mouth:after{content:"";position:absolute;left:5px;right:5px;top:6px;height:11px;
+        border-radius:8% 8% 50% 50%;background:linear-gradient(180deg,#180307,#050204);
+        border:1px solid #ff6875;transform:scaleY(var(--jaw));transform-origin:top center}
+      .core.speaking .mouth{opacity:1;filter:drop-shadow(0 0 9px #ff3347)}
       .name{z-index:3;font:600 14px monospace;letter-spacing:9px;color:#fff;text-shadow:0 0 14px #ff3548}
       .state{z-index:3;margin-top:11px;color:#ff827d;font:600 10px monospace;letter-spacing:5px}
       .wave{height:38px;display:flex;align-items:center;justify-content:center;gap:3px;z-index:3;margin-top:7px}
@@ -133,15 +141,45 @@ def render_neural_core(face_uri, audio_b64=None):
       @media(max-width:700px){.core{height:470px}.avatar-zone{height:330px}.avatar{height:320px}.rings{width:300px;height:300px}.label{font-size:9px}}
     </style></head><body>
       <div class="core" id="core"><div class="label">J.A.R.V.I.S. // NEURAL INTERFACE</div>
-      <div class="rings"></div><div class="avatar-zone">FACE_HERE<div class="mouth-glow"></div></div>
+      <div class="rings"></div><div class="avatar-zone">FACE_HERE<div class="mouth" id="mouth"></div></div>
       <div class="name">J . A . R . V . I . S .</div><div class="state" id="state">SYSTEMS NOMINAL</div>
       <div class="wave">WAVE_HERE</div></div>AUDIO_HERE
       <script>
-        const a=document.getElementById('voice'),c=document.getElementById('core'),s=document.getElementById('state');
-        if(a){c.classList.add('speaking');s.textContent='SPEAKING';
-          a.addEventListener('ended',()=>{c.classList.remove('speaking');s.textContent='READY FOR YOUR COMMAND';});
-          a.addEventListener('error',()=>{c.classList.remove('speaking');s.textContent='VOICE READY';});
-          a.play().catch(()=>{s.textContent='VOICE READY — USE PLAYER CONTROLS';});}
+        const a=document.getElementById('voice'),c=document.getElementById('core');
+        const s=document.getElementById('state'),m=document.getElementById('mouth');
+        let raf=0,ctx=null,analyser=null,source=null,data=null;
+        function relaxMouth(){if(m)m.style.setProperty('--jaw','.08');}
+        function stopTalking(label){
+          c.classList.remove('speaking');s.textContent=label;
+          if(raf)cancelAnimationFrame(raf);raf=0;relaxMouth();
+        }
+        function animateMouth(){
+          if(!analyser||!data||!a||a.paused){stopTalking('READY FOR YOUR COMMAND');return;}
+          analyser.getByteTimeDomainData(data);
+          let sum=0;for(let i=0;i<data.length;i++){const v=(data[i]-128)/128;sum+=v*v;}
+          const rms=Math.sqrt(sum/data.length);
+          // Smooth, speech-reactive jaw movement rather than a looping mouth animation.
+          const open=Math.max(.08,Math.min(1.15,(rms-.012)*7.2));
+          m.style.setProperty('--jaw',String(open));
+          raf=requestAnimationFrame(animateMouth);
+        }
+        if(a){
+          a.addEventListener('ended',()=>stopTalking('READY FOR YOUR COMMAND'));
+          a.addEventListener('pause',()=>{if(a.ended)stopTalking('READY FOR YOUR COMMAND');});
+          a.addEventListener('error',()=>stopTalking('VOICE READY'));
+          a.play().then(async()=>{
+            c.classList.add('speaking');s.textContent='SPEAKING';
+            try{
+              const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+              if(AudioContextClass){
+                ctx=new AudioContextClass();analyser=ctx.createAnalyser();analyser.fftSize=256;
+                source=ctx.createMediaElementSource(a);source.connect(analyser);analyser.connect(ctx.destination);
+                if(ctx.state==='suspended')await ctx.resume();
+                data=new Uint8Array(analyser.fftSize);animateMouth();
+              }else{s.textContent='SPEAKING';}
+            }catch(e){s.textContent='SPEAKING';}
+          }).catch(()=>{stopTalking('VOICE READY — USE PLAYER CONTROLS');});
+        }
       </script></body></html>"""
     html = html.replace("FACE_HERE", face).replace("WAVE_HERE", wave).replace("AUDIO_HERE", audio)
     components.html(html, height=580, scrolling=False)
