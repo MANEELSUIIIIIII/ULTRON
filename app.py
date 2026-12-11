@@ -366,7 +366,7 @@ if prompt or voice_ready:
 st.markdown('<div class="panel-title" style="margin-top:12px">OPERATOR TOOLS</div>', unsafe_allow_html=True)
 tool_a, tool_b, tool_c = st.columns([1,1,1], gap="small")
 with tool_a:
-    conversation_text = "\\n\\n".join(
+    conversation_text = "\n\n".join(
         f"{item['role'].upper()}: {item['text']}" for item in st.session_state.history
     )
     st.download_button(
