@@ -329,14 +329,16 @@ with right:
 
 # COMMAND PROCESSING
 chat_value = st.chat_input(
-    "Search the system or ask J.A.R.V.I.S. anything...",
+    "Search or ask J.A.R.V.I.S. anything...",
     accept_file="multiple",
     file_type=["pdf","png","jpg","jpeg","webp","txt","md","py","csv"],
+    accept_audio=True,
+    audio_sample_rate=16000,
 )
 prompt = chat_value.text if chat_value else None
 chat_files = chat_value.files if chat_value else []
-audio_hash = hashlib.sha256(audio_input.getvalue()).hexdigest() if audio_input else None
-voice_ready = bool(audio_input and audio_hash != st.session_state.get("last_audio_hash"))
+chat_audio = chat_value.audio if chat_value else None
+voice_ready = bool(chat_audio)
 
 if prompt or chat_files or voice_ready:
     request_parts = []
@@ -350,8 +352,7 @@ if prompt or chat_files or voice_ready:
     if prompt:
         request_parts.append(prompt)
     if voice_ready:
-        st.session_state.last_audio_hash = audio_hash
-        request_parts.extend([types.Part.from_bytes(data=audio_input.getvalue(), mime_type="audio/wav"), "Transcribe and respond to the user's spoken request."])
+        request_parts.extend([types.Part.from_bytes(data=chat_audio.getvalue(), mime_type=chat_audio.type or "audio/wav"), "Transcribe and respond to the user's spoken request."])
     st.session_state.history.append({"role":"user","text":user_label})
     try:
         with st.spinner("J.A.R.V.I.S. is processing your request..."):
