@@ -109,7 +109,7 @@ def face_data_uri():
       <path d="M174 360 L174 385 M184 363 L184 391 M194 363 L194 391 M204 360 L204 385" stroke="#b9c5d0" stroke-width="3"/>
       <path d="M84 191 L102 265 M292 191 L274 265" stroke="#f3f6fa" stroke-width="3" opacity=".65"/>
     </svg>"""
-    return "data:image/svg+xml;base64," + base64.b64encode(robot_svg.encode("utf-8")).decode("ascii")
+    return robot_svg
 
 def wave_html():
     return '<div class="wave">' + "".join("<i></i>" for _ in range(42)) + "</div>"
@@ -136,9 +136,9 @@ def make_speech_audio(text):
     return base64.b64encode(audio_buffer.getvalue()).decode("ascii")
 
 def render_neural_core(face_uri, audio_b64=None):
-    face = (f'<img class="avatar" src="{face_uri}" alt="J.A.R.V.I.S. avatar">'
+    face = (face_uri.replace("<svg ", '<svg class="avatar" role="img" aria-label="J.A.R.V.I.S. robot face" ', 1)
             if face_uri else '<div class="avatar-fallback">◈</div>')
-    audio = f'<audio id="voice" src="data:audio/mp3;base64,{audio_b64}" autoplay></audio>' if audio_b64 else ""
+    audio = f'<audio id="voice" src="data:audio/mp3;base64,{audio_b64}" autoplay controls playsinline></audio>' if audio_b64 else ""
     wave = "".join("<i></i>" for _ in range(48))
     html = """<!doctype html><html><head><meta charset="utf-8"><style>
       *{box-sizing:border-box} html,body{margin:0;background:transparent;color:#fff;font-family:Arial,sans-serif}
