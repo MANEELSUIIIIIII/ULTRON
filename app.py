@@ -58,6 +58,9 @@ div[data-testid="stVerticalBlock"]{gap:.55rem;}
 .command-hint{color:#9d858a;font:500 11px Rajdhani,sans-serif;letter-spacing:1px;}
 .stChatMessage{background:#170b0f!important;border:1px solid #51202a!important;border-radius:5px!important;}
 .stChatInput textarea{background:#10090c!important;color:#fff!important;border:1px solid #84313e!important;}
+div[data-testid="stChatInput"]{border:1px solid #a33b4b!important;border-radius:8px!important;box-shadow:0 0 18px #ff334722!important;}
+div[data-testid="stChatInput"] textarea{font:500 15px Rajdhani,sans-serif!important;}
+div[data-testid="stAudioInput"]{background:#10090c;border:1px solid #84313e;border-radius:5px;padding:8px;}
 .stButton button,.stDownloadButton button{background:#10090c;color:#ff6874;border:1px solid #963746;border-radius:3px;font:600 10px Orbitron,sans-serif;letter-spacing:1px;}
 .stButton button:hover{background:#54131e;color:white;border-color:#ff5260;}
 div[data-testid="stFileUploader"]{background:#10090c;border:1px dashed #8d3a47;border-radius:5px;padding:5px;}
@@ -294,7 +297,6 @@ with left:
     panel("TASKS // ROUTINES", '<div class="metric"><span>BACKGROUND TASKS</span><b>0 ACTIVE</b></div><div class="command-hint">No scheduled routines configured.</div>')
     st.markdown('<div class="panel-title" style="margin-top:8px">VOICE CONTROL</div>', unsafe_allow_html=True)
     st.session_state.speak_replies = st.toggle("Speak replies", value=st.session_state.speak_replies)
-    audio_input = st.audio_input("MIC // SEND VOICE")
     if st.button("INTERRUPT / STOP AUDIO", use_container_width=True):
         st.session_state.pop("last_audio_hash", None)
         add_log("Voice playback interrupted by operator.")
@@ -308,6 +310,9 @@ with centre:
     for item in st.session_state.history[-8:]:
         with st.chat_message(item["role"]):
             st.write(item["text"])
+    st.markdown('<div class="panel-title" style="margin-top:14px">UNIFIED COMMAND // SEARCH & CHAT</div>', unsafe_allow_html=True)
+    st.caption("Ask anything, attach images or documents with the paperclip, or record a voice command.")
+    audio_input = st.audio_input("🎙️ TAP TO RECORD A VOICE COMMAND")
 
 with right:
     st.markdown('<div class="panel"><div class="panel-title">COMMUNICATIONS</div>', unsafe_allow_html=True)
@@ -320,29 +325,31 @@ with right:
     else:
         st.markdown('<div class="command-hint">All systems nominal. No alerts.</div>', unsafe_allow_html=True)
     st.markdown("</div>", unsafe_allow_html=True)
-    st.markdown('<div class="panel-title" style="margin-top:12px">COMMAND // INPUT</div>', unsafe_allow_html=True)
-    uploaded = st.file_uploader("DROP A FILE OR BROWSE", type=["pdf","png","jpg","jpeg","webp","txt","md","py","csv"], key="command_upload")
-    if uploaded:
-        st.caption(f"FILE READY: {uploaded.name}")
-    st.caption("Enter a command below, or use the microphone panel.")
+    st.caption("SYSTEM MONITOR // Alerts and useful activity appear here.")
 
 # COMMAND PROCESSING
-prompt = st.chat_input("Type a command or question, sir...")
+chat_value = st.chat_input(
+    "Search the system or ask J.A.R.V.I.S. anything...",
+    accept_file="multiple",
+    file_type=["pdf","png","jpg","jpeg","webp","txt","md","py","csv"],
+)
+prompt = chat_value.text if chat_value else None
+chat_files = chat_value.files if chat_value else []
 audio_hash = hashlib.sha256(audio_input.getvalue()).hexdigest() if audio_input else None
 voice_ready = bool(audio_input and audio_hash != st.session_state.get("last_audio_hash"))
 
-if prompt or voice_ready:
+if prompt or chat_files or voice_ready:
     request_parts = []
-    user_label = prompt if prompt else "🎙️ Voice command received"
-    if uploaded:
-        file_key = (uploaded.name, uploaded.size, hashlib.sha256(uploaded.getvalue()).hexdigest())
+    user_label = prompt or ("📎 " + ", ".join(file.name for file in chat_files) if chat_files else "🎙️ Voice command received")
+    for attached in chat_files:
+        file_key = (attached.name, attached.size, hashlib.sha256(attached.getvalue()).hexdigest())
         if file_key not in st.session_state.sent_files:
-            request_parts.append(file_to_part(uploaded))
+            request_parts.append(file_to_part(attached))
             st.session_state.sent_files.add(file_key)
-            add_log(f"File attached: {uploaded.name}")
+            add_log(f"File attached: {attached.name}")
     if prompt:
         request_parts.append(prompt)
-    else:
+    if voice_ready:
         st.session_state.last_audio_hash = audio_hash
         request_parts.extend([types.Part.from_bytes(data=audio_input.getvalue(), mime_type="audio/wav"), "Transcribe and respond to the user's spoken request."])
     st.session_state.history.append({"role":"user","text":user_label})
