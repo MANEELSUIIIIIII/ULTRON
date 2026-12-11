@@ -125,8 +125,8 @@ if not api_key:
 
 # ---------- STATE ----------
 if "chat" not in st.session_state:
-    client = genai.Client(api_key=api_key)
-    st.session_state.chat = client.chats.create(
+    st.session_state.client = genai.Client(api_key=api_key)
+    st.session_state.chat = st.session_state.client.chats.create(
         model=MODEL,
         config=types.GenerateContentConfig(system_instruction=SYSTEM),
     )
