@@ -5,7 +5,7 @@ from google.genai import types
 from gtts import gTTS
 
 CREATOR = "MANEEL"
-MODEL = "gemini-2.5-flash"
+MODEL = "gemini-3.5-flash-lite"
 
 SYSTEM = f"""You are J.A.R.V.I.S., a personal AI assistant app.
 Personality: calm, dry British wit, polite, quietly competent.
