@@ -312,8 +312,13 @@ with centre:
 with right:
     st.markdown('<div class="panel"><div class="panel-title">COMMUNICATIONS</div>', unsafe_allow_html=True)
     logs = st.session_state.get("system_log", []) or [(now.strftime("%H:%M:%S"), "J.A.R.V.I.S. interface initialised.")]
-    for stamp, message in logs[-12:][::-1]:
-        st.markdown(f'<div class="logline"><span class="logtime">SYS &nbsp;{stamp}</span>{message}</div>', unsafe_allow_html=True)
+    noisy_events = {"Incoming operator command.", "Response delivered.", "Voice synthesis prepared."}
+    useful_logs = [(stamp, message) for stamp, message in logs if message not in noisy_events]
+    if useful_logs:
+        for stamp, message in useful_logs[-12:][::-1]:
+            st.markdown(f'<div class="logline"><span class="logtime">SYS &nbsp;{stamp}</span>{message}</div>', unsafe_allow_html=True)
+    else:
+        st.markdown('<div class="command-hint">All systems nominal. No alerts.</div>', unsafe_allow_html=True)
     st.markdown("</div>", unsafe_allow_html=True)
     st.markdown('<div class="panel-title" style="margin-top:12px">COMMAND // INPUT</div>', unsafe_allow_html=True)
     uploaded = st.file_uploader("DROP A FILE OR BROWSE", type=["pdf","png","jpg","jpeg","webp","txt","md","py","csv"], key="command_upload")
@@ -341,17 +346,14 @@ if prompt or voice_ready:
         st.session_state.last_audio_hash = audio_hash
         request_parts.extend([types.Part.from_bytes(data=audio_input.getvalue(), mime_type="audio/wav"), "Transcribe and respond to the user's spoken request."])
     st.session_state.history.append({"role":"user","text":user_label})
-    add_log("Incoming operator command.")
     try:
         with st.spinner("J.A.R.V.I.S. is processing your request..."):
             response = st.session_state.chat.send_message(request_parts)
             reply = response.text or "I received that, sir, but I have no text response to report."
         st.session_state.history.append({"role":"assistant","text":reply})
-        add_log("Response delivered.")
         if st.session_state.speak_replies:
             try:
                 st.session_state.pending_audio_b64 = make_speech_audio(reply)
-                add_log("Voice synthesis prepared.")
             except Exception:
                 add_log("Voice synthesis unavailable; text response remains ready.")
     except Exception:
@@ -360,15 +362,41 @@ if prompt or voice_ready:
         add_log("AI request failed; operator can retry.")
     st.rerun()
 
-# FOOTER + SETTINGS
-footer_left, footer_right = st.columns([3,1])
-with footer_left:
-    st.caption("J.A.R.V.I.S. // PERSONAL AI SYSTEM // SESSION-BASED MEMORY")
-with footer_right:
+# FOOTER + CONVERSATION TOOLS
+st.markdown('<div class="panel-title" style="margin-top:12px">OPERATOR TOOLS</div>', unsafe_allow_html=True)
+tool_a, tool_b, tool_c = st.columns([1,1,1], gap="small")
+with tool_a:
+    conversation_text = "\\n\\n".join(
+        f"{item['role'].upper()}: {item['text']}" for item in st.session_state.history
+    )
+    st.download_button(
+        "EXPORT CHAT",
+        data=conversation_text,
+        file_name="jarvis_conversation.txt",
+        mime="text/plain",
+        use_container_width=True,
+    )
+with tool_b:
+    if st.button("CLEAR CHAT", use_container_width=True):
+        st.session_state.chat = st.session_state.client.chats.create(
+            model=MODEL,
+            config=types.GenerateContentConfig(system_instruction=SYSTEM),
+        )
+        st.session_state.history = [{
+            "role": "assistant",
+            "text": "Good day, sir. J.A.R.V.I.S. is online. All primary systems are ready.",
+        }]
+        st.session_state.sent_files = set()
+        st.session_state.pop("pending_audio_b64", None)
+        add_log("Conversation history cleared by operator.")
+        st.rerun()
+with tool_c:
     if st.button("CLEAR SESSION", use_container_width=True):
         for key in ("client","chat","history","sent_files","system_log","last_audio_hash","pending_audio_b64"):
             st.session_state.pop(key, None)
         st.rerun()
+
+st.caption("J.A.R.V.I.S. // PERSONAL AI SYSTEM // SESSION-BASED MEMORY")
 
 with st.sidebar:
     st.markdown("### SYSTEM SETTINGS")
