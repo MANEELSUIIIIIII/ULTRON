@@ -31,7 +31,7 @@ section[data-testid="stSidebar"]{background:#0c0405;border-right:1px solid #5a0f
 border-radius:6px;box-shadow:0 0 30px rgba(255,40,20,.15) inset;text-align:center;
 font-family:'Orbitron',sans-serif;}
 .hud-title{color:#ff3b2a;font-size:11px;letter-spacing:3px;text-align:left;}
-.hud img{width:70%;filter:drop-shadow(0 0 25px rgba(255,40,20,.45));}
+.hud img{width:70%;mix-blend-mode:lighten;}
 .hud-status{color:#ff6a55;letter-spacing:6px;font-size:13px;margin:6px 0 10px 0;}
 .wave{display:flex;gap:3px;height:40px;align-items:center;justify-content:center;}
 .wave span{width:3px;height:6px;background:#ff3b2a;opacity:.45;}
