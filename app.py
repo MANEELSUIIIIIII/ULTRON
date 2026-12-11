@@ -174,7 +174,7 @@ def create_jarvis_chat(client):
         )
         return chat, True
     except Exception:
-        fallback_instruction = SYSTEM + "\\nLive web search is unavailable in this session. Do not claim to have searched the web."
+        fallback_instruction = SYSTEM + "\nLive web search is unavailable in this session. Do not claim to have searched the web."
         chat = client.chats.create(
             model=MODEL,
             config=types.GenerateContentConfig(system_instruction=fallback_instruction),
@@ -323,11 +323,14 @@ st.markdown(
 # THREE-PANEL HUD
 left, centre, right = st.columns([1.02, 2.35, 1.25], gap="small")
 with left:
+    search_label = "ENABLED" if st.session_state.get("live_search_enabled") else "UNAVAILABLE"
+    search_class = "ok" if st.session_state.get("live_search_enabled") else ""
     panel("SYSTEMS // LIVE",
           '<div class="metric"><span>AI CORE</span><b class="ok">ONLINE</b></div>'
           '<div class="metric"><span>VOICE</span><b>READY</b></div>'
           '<div class="metric"><span>VISION</span><b>STANDBY</b></div>'
           '<div class="metric"><span>MEMORY</span><b>SESSION</b></div>'
+          f'<div class="metric"><span>WEB SEARCH</span><b class="{search_class}">{search_label}</b></div>'
           '<div class="metric"><span>ENGINE</span><b>GEMINI</b></div>')
     elapsed = int(time.time() - st.session_state.started_at)
     panel("STATUS",
