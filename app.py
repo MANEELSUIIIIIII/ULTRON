@@ -1,4 +1,4 @@
-import io, re, mimetypes, hmac
+import io, re, mimetypes, hmac, os, base64
 import streamlit as st
 from google import genai
 from google.genai import types
@@ -19,10 +19,76 @@ and summarize it or answer questions about it. Keep replies clear and fairly
 short unless the user asks for detail."""
 
 st.set_page_config(page_title="J.A.R.V.I.S.", page_icon="🤖")
-st.title("🤖 J.A.R.V.I.S.")
 
-# ---------- LOGIN ----------
-if not st.session_state.get("auth_user"):
+# ---------- LOOK AND FEEL ----------
+CSS = """
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600&display=swap');
+.stApp{background:radial-gradient(ellipse at 50% 15%, #2a0505 0%, #0a0203 55%, #000 100%);}
+header[data-testid="stHeader"]{background:transparent;}
+[data-testid="stBottom"] > div{background:transparent;}
+section[data-testid="stSidebar"]{background:#0c0405;border-right:1px solid #5a0f0f;}
+.hud{max-width:420px;margin:0 auto 18px auto;padding:14px;border:1px solid #5a0f0f;
+border-radius:6px;box-shadow:0 0 30px rgba(255,40,20,.15) inset;text-align:center;
+font-family:'Orbitron',sans-serif;}
+.hud-title{color:#ff3b2a;font-size:11px;letter-spacing:3px;text-align:left;}
+.hud img{width:70%;filter:drop-shadow(0 0 25px rgba(255,40,20,.45));}
+.hud-status{color:#ff6a55;letter-spacing:6px;font-size:13px;margin:6px 0 10px 0;}
+.wave{display:flex;gap:3px;height:40px;align-items:center;justify-content:center;}
+.wave span{width:3px;height:6px;background:#ff3b2a;opacity:.45;}
+.wave.on span{opacity:1;animation:bar 1s ease-in-out infinite;}
+@keyframes bar{0%,100%{height:5px}50%{height:34px}}
+[data-testid="stChatMessage"]{background:rgba(40,8,8,.45);border:1px solid #4a0e0e;border-radius:6px;}
+.stButton>button{background:transparent;color:#ff3b2a;border:1px solid #ff3b2a;
+letter-spacing:2px;font-family:'Orbitron',sans-serif;}
+.stButton>button:hover{background:#ff3b2a;color:#000;border:1px solid #ff3b2a;}
+"""
+st.markdown("<style>" + CSS + "</style>", unsafe_allow_html=True)
+
+FACE_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 340">
+<defs>
+<linearGradient id="m" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#eeeef2"/><stop offset="0.5" stop-color="#8a8a92"/>
+<stop offset="1" stop-color="#26262c"/></linearGradient>
+<filter id="g" x="-50%" y="-50%" width="200%" height="200%">
+<feGaussianBlur stdDeviation="4" result="b"/>
+<feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<path d="M150 20 C230 20 260 100 250 190 C245 250 200 320 150 325 C100 320 55 250 50 190 C40 100 70 20 150 20Z"
+fill="url(#m)" stroke="#555" stroke-width="2"/>
+<path d="M150 28 L150 150" stroke="#ff2a1a" stroke-width="8" filter="url(#g)"/>
+<polygon points="82,172 132,184 126,206 90,198" fill="#ff3b2a" filter="url(#g)"/>
+<polygon points="218,172 168,184 174,206 210,198" fill="#ff3b2a" filter="url(#g)"/>
+<path d="M105 262 L195 262 L185 305 L115 305Z" fill="#1a1a1e" stroke="#ff2a1a" stroke-width="2"/>
+<path d="M118 280 L182 280" stroke="#ff2a1a" stroke-width="2"/>
+</svg>"""
+
+def face_src():
+    if os.path.exists("face.png"):
+        with open("face.png", "rb") as f:
+            return "data:image/png;base64," + base64.b64encode(f.read()).decode()
+    return "data:image/svg+xml;base64," + base64.b64encode(FACE_SVG.encode()).decode()
+
+def render_header(status):
+    on = "on" if status in ("SPEAKING", "THINKING") else ""
+    bars = "".join(
+        f'<span style="animation-delay:-{(i * 37 % 100) / 100:.2f}s"></span>'
+        for i in range(48))
+    return (
+        '<div class="hud">'
+        '<div class="hud-title">J.A.R.V.I.S. // NEURAL INTERFACE</div>'
+        f'<img src="{face_src()}">'
+        f'<div class="hud-status">— {status} —</div>'
+        f'<div class="wave {on}">{bars}</div>'
+        '</div>'
+    )
+
+# ---------- HEADER + LOGIN ----------
+logged_in = bool(st.session_state.get("auth_user"))
+header = st.empty()
+header.markdown(render_header("ONLINE" if logged_in else "LOCKED"),
+                unsafe_allow_html=True)
+
+if not logged_in:
     st.subheader("Please log in, sir.")
     username = st.text_input("Username")
     password = st.text_input("Password", type="password")
@@ -119,6 +185,7 @@ if parts:
     with st.chat_message("user"):
         st.write(label)
 
+    header.markdown(render_header("THINKING"), unsafe_allow_html=True)
     with st.chat_message("assistant"):
         with st.spinner("Thinking, sir..."):
             try:
@@ -126,6 +193,7 @@ if parts:
             except Exception as e:
                 reply = f"My apologies, sir. Something went wrong: {e}"
         st.write(reply)
+        header.markdown(render_header("SPEAKING"), unsafe_allow_html=True)
         if speak_replies:
             try:
                 speak(reply)
