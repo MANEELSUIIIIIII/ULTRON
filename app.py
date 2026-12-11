@@ -312,18 +312,6 @@ with centre:
             st.write(item["text"])
     st.markdown('<div class="panel-title" style="margin-top:14px">UNIFIED COMMAND // SEARCH & CHAT</div>', unsafe_allow_html=True)
     st.caption("Type a message, attach files, or use the microphone — all in one command bar.")
-    chat_value = st.chat_input(
-        "Search or ask J.A.R.V.I.S. anything...",
-        key="jarvis_unified_input",
-        accept_file="multiple",
-        file_type=["pdf","png","jpg","jpeg","webp","txt","md","py","csv"],
-        accept_audio=True,
-        audio_sample_rate=16000,
-    )
-    prompt = chat_value.text if chat_value else None
-    chat_files = chat_value.files if chat_value else []
-    chat_audio = chat_value.audio if chat_value else None
-    voice_ready = bool(chat_audio)
 
 with right:
     st.markdown('<div class="panel"><div class="panel-title">COMMUNICATIONS</div>', unsafe_allow_html=True)
@@ -337,6 +325,20 @@ with right:
         st.markdown('<div class="command-hint">All systems nominal. No alerts.</div>', unsafe_allow_html=True)
     st.markdown("</div>", unsafe_allow_html=True)
     st.caption("SYSTEM MONITOR // Alerts and useful activity appear here.")
+
+# Global Streamlit chat input stays fixed at the bottom of the app viewport.
+chat_value = st.chat_input(
+    "Search or ask J.A.R.V.I.S. anything...",
+    key="jarvis_unified_input",
+    accept_file="multiple",
+    file_type=["pdf","png","jpg","jpeg","webp","txt","md","py","csv"],
+    accept_audio=True,
+    audio_sample_rate=16000,
+)
+prompt = chat_value.text if chat_value else None
+chat_files = chat_value.files if chat_value else []
+chat_audio = chat_value.audio if chat_value else None
+voice_ready = bool(chat_audio)
 
 # COMMAND PROCESSING
 if prompt or chat_files or voice_ready:
