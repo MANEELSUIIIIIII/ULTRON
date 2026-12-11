@@ -199,7 +199,7 @@ if "client" not in st.session_state:
 # TOP BAR
 now = datetime.now()
 st.markdown(
-    f'<div class="topbar"><div class="brand">ULTRON <small>MARK VIII // PERSONAL AI SYSTEM</small></div>'
+    f'<div class="topbar"><div class="brand">J.A.R.V.I.S. <small>MARK VIII // PERSONAL AI SYSTEM</small></div>'
     f'<div class="live-pill"><span class="status-dot">●</span> &nbsp; J.A.R.V.I.S. ONLINE</div>'
     f'<div class="clock">{now.strftime("%H:%M:%S")}<small>{now.strftime("%a // %d %b %Y").upper()}</small></div></div>',
     unsafe_allow_html=True,
