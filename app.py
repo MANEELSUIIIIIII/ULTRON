@@ -311,8 +311,19 @@ with centre:
         with st.chat_message(item["role"]):
             st.write(item["text"])
     st.markdown('<div class="panel-title" style="margin-top:14px">UNIFIED COMMAND // SEARCH & CHAT</div>', unsafe_allow_html=True)
-    st.caption("Ask anything, attach images or documents with the paperclip, or record a voice command.")
-    audio_input = st.audio_input("🎙️ TAP TO RECORD A VOICE COMMAND")
+    st.caption("Type a message, attach files, or use the microphone — all in one command bar.")
+    chat_value = st.chat_input(
+        "Search or ask J.A.R.V.I.S. anything...",
+        key="jarvis_unified_input",
+        accept_file="multiple",
+        file_type=["pdf","png","jpg","jpeg","webp","txt","md","py","csv"],
+        accept_audio=True,
+        audio_sample_rate=16000,
+    )
+    prompt = chat_value.text if chat_value else None
+    chat_files = chat_value.files if chat_value else []
+    chat_audio = chat_value.audio if chat_value else None
+    voice_ready = bool(chat_audio)
 
 with right:
     st.markdown('<div class="panel"><div class="panel-title">COMMUNICATIONS</div>', unsafe_allow_html=True)
@@ -328,18 +339,6 @@ with right:
     st.caption("SYSTEM MONITOR // Alerts and useful activity appear here.")
 
 # COMMAND PROCESSING
-chat_value = st.chat_input(
-    "Search or ask J.A.R.V.I.S. anything...",
-    accept_file="multiple",
-    file_type=["pdf","png","jpg","jpeg","webp","txt","md","py","csv"],
-    accept_audio=True,
-    audio_sample_rate=16000,
-)
-prompt = chat_value.text if chat_value else None
-chat_files = chat_value.files if chat_value else []
-chat_audio = chat_value.audio if chat_value else None
-voice_ready = bool(chat_audio)
-
 if prompt or chat_files or voice_ready:
     request_parts = []
     user_label = prompt or ("📎 " + ", ".join(file.name for file in chat_files) if chat_files else "🎙️ Voice command received")
