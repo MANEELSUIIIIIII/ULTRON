@@ -246,7 +246,7 @@ if prompt or voice_ready:
 # FOOTER + SETTINGS
 footer_left, footer_right = st.columns([3,1])
 with footer_left:
-    st.caption("J.A.R.V.I.S. // J.A.R.V.I.S. PERSONAL AI SYSTEM // SESSION-BASED MEMORY")
+    st.caption("J.A.R.V.I.S. // PERSONAL AI SYSTEM // SESSION-BASED MEMORY")
 with footer_right:
     if st.button("CLEAR SESSION", use_container_width=True):
         for key in ("client","chat","history","sent_files","system_log","last_audio_hash"):
