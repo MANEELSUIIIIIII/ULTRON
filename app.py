@@ -12,12 +12,13 @@ import streamlit as st
 from google import genai
 from google.genai import types
 from gtts import gTTS
+import streamlit.components.v1 as components
 
 st.set_page_config(page_title="J.A.R.V.I.S. | PERSONAL AI", page_icon="🤖", layout="wide", initial_sidebar_state="collapsed")
 
 CREATOR = "MANEEL"
 MODEL = st.secrets.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
-SYSTEM = f"""You are J.A.R.V.I.S., the personal AI assistant inside J.A.R.V.I.S..
+SYSTEM = f"""You are J.A.R.V.I.S., the personal AI assistant inside your personal AI system.
 You were created for {CREATOR}. Your personality is composed, precise, warm,
 quietly confident, and lightly witty, with a polished British assistant style.
 Address the user as 'sir' naturally, but do not force it into every sentence.
@@ -89,12 +90,75 @@ def file_to_part(upload):
         return f"Attached file: {upload.name}\n\n{data.decode('utf-8', errors='replace')[:120000]}"
     return types.Part.from_bytes(data=data, mime_type=mime)
 
-def speak_text(text):
+def make_speech_audio(text):
     clean = re.sub(r"[*#_>]", "", text)[:1800]
     audio_buffer = io.BytesIO()
     gTTS(clean, lang="en", tld="co.uk").write_to_fp(audio_buffer)
-    audio_buffer.seek(0)
-    st.audio(audio_buffer, format="audio/mp3", autoplay=True)
+    return base64.b64encode(audio_buffer.getvalue()).decode("ascii")
+
+def render_neural_core(face_uri, audio_b64=None):
+    face_markup = (
+        f'<img class="ai-face" src="{face_uri}" alt="J.A.R.V.I.S. AI avatar">'
+        if face_uri else '<div class="fallback-face">◈</div>'
+    )
+    audio_markup = (
+        f'<audio id="jarvis-audio" src="data:audio/mp3;base64,{audio_b64}" autoplay></audio>'
+        if audio_b64 else ""
+    )
+    html = """
+    <html><head><style>
+      *{box-sizing:border-box}
+      body{margin:0;background:transparent;color:#f7e9eb;font-family:Arial,sans-serif}
+      .stage{height:535px;border:1px solid #8c2937;border-radius:4px;position:relative;
+        overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;
+        background:radial-gradient(ellipse at 50% 43%,#350b13 0%,#17080c 47%,#080607 100%);
+        box-shadow:inset 0 0 55px #ff20301c,0 0 22px #ff203015}
+      .kicker{position:absolute;top:15px;left:18px;color:#d34b5b;font:600 10px monospace;letter-spacing:4px}
+      .halo{position:absolute;width:370px;height:370px;border:1px solid #b52a3a55;border-radius:50%;
+        box-shadow:0 0 38px #f22a3b20,inset 0 0 38px #f22a3b12;animation:halo 7s linear infinite}
+      .halo:before,.halo:after{content:"";position:absolute;border:1px solid #d63b4b33;border-radius:50%;inset:18px}
+      .halo:after{inset:38px;border-style:dashed;animation:halo 18s linear infinite reverse}
+      .face-wrap{height:365px;width:100%;display:flex;align-items:center;justify-content:center;z-index:2}
+      .ai-face{height:350px;width:min(78%,430px);object-fit:contain;filter:drop-shadow(0 0 18px #ff263c66);
+        animation:float 4s ease-in-out infinite,glow 2.8s ease-in-out infinite}
+      .fallback-face{font-size:220px;color:#ff4559;text-shadow:0 0 45px #ff3347}
+      .name{z-index:2;color:#fff;font:600 13px monospace;letter-spacing:8px;text-shadow:0 0 14px #ff3548;margin-top:3px}
+      .state{z-index:2;color:#ff807b;font:600 10px monospace;letter-spacing:5px;margin-top:10px}
+      .wave{height:35px;display:flex;align-items:center;justify-content:center;gap:3px;z-index:2;margin-top:9px}
+      .wave i{display:block;width:3px;height:5px;border-radius:3px;background:#ff4a58;opacity:.7;animation:talk .9s ease-in-out infinite}
+      .wave i:nth-child(3n){animation-delay:-.3s}.wave i:nth-child(4n){animation-delay:-.6s}
+      .stage.speaking .wave i{animation-duration:.38s;background:#ff7a70;box-shadow:0 0 8px #ff3347}
+      .stage.speaking .ai-face{filter:drop-shadow(0 0 28px #ff263caa)}
+      @keyframes talk{0%,100%{height:4px;opacity:.35}50%{height:27px;opacity:1}}
+      @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+      @keyframes glow{0%,100%{filter:drop-shadow(0 0 12px #ff263c55)}50%{filter:drop-shadow(0 0 26px #ff263caa)}}
+      @keyframes halo{to{transform:rotate(360deg)}}
+      @media(max-width:700px){.stage{height:430px}.face-wrap{height:290px}.ai-face{height:280px}.halo{width:290px;height:290px}.fallback-face{font-size:170px}}
+    </style></head><body>
+      <div class="stage" id="stage">
+        <div class="kicker">J.A.R.V.I.S. // NEURAL INTERFACE</div><div class="halo"></div>
+        FACE_SLOT
+        <div class="name">J . A . R . V . I . S .</div>
+        <div class="state" id="state">SYSTEMS NOMINAL</div>
+        <div class="wave">WAVE_SLOT</div>
+      </div>
+      AUDIO_SLOT
+      <script>
+        const audio=document.getElementById('jarvis-audio');
+        const stage=document.getElementById('stage');
+        const state=document.getElementById('state');
+        if(audio){
+          stage.classList.add('speaking');state.textContent='SPEAKING';
+          audio.addEventListener('ended',()=>{stage.classList.remove('speaking');state.textContent='LISTENING FOR COMMANDS';});
+          audio.addEventListener('error',()=>{stage.classList.remove('speaking');state.textContent='VOICE READY';});
+          audio.play().catch(()=>{state.textContent='VOICE READY — PRESS PLAY';});
+        }
+      </script>
+    </body></html>
+    """
+    wave = "".join("<i></i>" for _ in range(42))
+    html = html.replace("FACE_SLOT", face_markup).replace("WAVE_SLOT", wave).replace("AUDIO_SLOT", audio_markup)
+    components.html(html, height=545, scrolling=False)
 
 # LOGIN
 if "auth_user" not in st.session_state:
@@ -180,13 +244,9 @@ with left:
         st.rerun()
 
 with centre:
-    st.markdown('<div class="center-stage"><div class="center-kicker">J.A.R.V.I.S. // NEURAL INTERFACE</div>', unsafe_allow_html=True)
     face = face_data_uri()
-    if face:
-        st.markdown(f'<img src="{face}" style="width:min(82%,430px);height:390px;object-fit:contain;filter:drop-shadow(0 0 18px #ff263c55);">', unsafe_allow_html=True)
-    else:
-        st.markdown('<div style="font-size:150px;padding:70px 0">🤖</div>', unsafe_allow_html=True)
-    st.markdown('<div class="core-name">J . A . R . V . I . S .</div><div class="core-state">SYSTEMS NOMINAL</div>' + wave_html() + '</div>', unsafe_allow_html=True)
+    render_neural_core(face, st.session_state.get("pending_audio_b64"))
+    st.session_state.pop("pending_audio_b64", None)
     st.markdown("#### Conversation")
     for item in st.session_state.history[-8:]:
         with st.chat_message(item["role"]):
@@ -233,8 +293,8 @@ if prompt or voice_ready:
         add_log("Response delivered.")
         if st.session_state.speak_replies:
             try:
-                speak_text(reply)
-                add_log("Voice synthesis complete.")
+                st.session_state.pending_audio_b64 = make_speech_audio(reply)
+                add_log("Voice synthesis ready.")
             except Exception:
                 add_log("Voice synthesis unavailable; text response remains ready.")
     except Exception:
