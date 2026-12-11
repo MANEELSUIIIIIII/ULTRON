@@ -162,6 +162,25 @@ def make_speech_audio(text):
     gTTS(clean, lang="en", tld="co.uk").write_to_fp(audio_buffer)
     return base64.b64encode(audio_buffer.getvalue()).decode("ascii")
 
+def create_jarvis_chat(client):
+    """Create a chat with live Google Search, falling back safely if unsupported."""
+    try:
+        chat = client.chats.create(
+            model=MODEL,
+            config=types.GenerateContentConfig(
+                system_instruction=SYSTEM,
+                tools=[types.Tool(google_search=types.GoogleSearch())],
+            ),
+        )
+        return chat, True
+    except Exception:
+        fallback_instruction = SYSTEM + "\\nLive web search is unavailable in this session. Do not claim to have searched the web."
+        chat = client.chats.create(
+            model=MODEL,
+            config=types.GenerateContentConfig(system_instruction=fallback_instruction),
+        )
+        return chat, False
+
 def render_neural_core(face_uri, audio_b64=None):
     face = (face_uri.replace("<svg ", '<svg class="avatar" role="img" aria-label="J.A.R.V.I.S. robot face" ', 1)
             if face_uri else '<div class="avatar-fallback">◈</div>')
@@ -278,13 +297,7 @@ if not api_key:
 if "client" not in st.session_state:
     try:
         st.session_state.client = genai.Client(api_key=api_key)
-        st.session_state.chat = st.session_state.client.chats.create(
-            model=MODEL,
-            config=types.GenerateContentConfig(
-                system_instruction=SYSTEM,
-                tools=[types.Tool(google_search=types.GoogleSearch())],
-            ),
-        )
+        st.session_state.chat, st.session_state.live_search_enabled = create_jarvis_chat(st.session_state.client)
         st.session_state.history = [{"role":"assistant","text":"Good day, Sir. J.A.R.V.I.S. is online and ready to assist you. How may I be of service?"}]
         st.session_state.sent_files = set()
         st.session_state.system_log = []
@@ -293,6 +306,7 @@ if "client" not in st.session_state:
         st.session_state.started_at = time.time()
         add_log("J.A.R.V.I.S. core initialised.")
         add_log(f"AI engine configured: {MODEL}")
+        add_log("Live Google Search enabled." if st.session_state.live_search_enabled else "Live Google Search is unavailable for the configured model; continuing in chat-only mode.")
     except Exception:
         st.error("I could not initialise the AI engine. Check your Gemini key and model setting.")
         st.stop()
@@ -432,13 +446,7 @@ with tool_a:
     )
 with tool_b:
     if st.button("CLEAR CHAT", use_container_width=True):
-        st.session_state.chat = st.session_state.client.chats.create(
-            model=MODEL,
-            config=types.GenerateContentConfig(
-                system_instruction=SYSTEM,
-                tools=[types.Tool(google_search=types.GoogleSearch())],
-            ),
-        )
+        st.session_state.chat, st.session_state.live_search_enabled = create_jarvis_chat(st.session_state.client)
         st.session_state.history = [{
             "role": "assistant",
             "text": "Good day, sir. J.A.R.V.I.S. is online. All primary systems are ready.",
