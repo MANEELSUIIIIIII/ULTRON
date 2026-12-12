@@ -285,15 +285,14 @@ def render_neural_core(face_uri, audio_b64=None):
               motionRoot.add(robot);
               scene.add(motionRoot);
 
-              // Close upper-body framing: keep the head, shoulders and stomach visible.
+              // Fit the complete character in the available viewport.
               const scaledWidth=size.x*scale,scaledHeight=size.y*scale;
               const fov=camera.fov*Math.PI/180;
               const fitHeight=(scaledHeight/2)/Math.tan(fov/2);
               const fitWidth=(scaledWidth/2)/Math.tan(fov/2)/Math.max(camera.aspect,0.5);
-              const distance=Math.max(fitHeight,fitWidth)*1.24;
-              const upperBodyTarget=scaledHeight*0.17;
-              camera.position.set(0,upperBodyTarget,Math.max(distance,3.8));
-              camera.lookAt(0,upperBodyTarget,0);
+              const distance=Math.max(fitHeight,fitWidth)*1.55;
+              camera.position.set(0,scaledHeight*0.025,Math.max(distance,4.8));
+              camera.lookAt(0,0,0);
               camera.near=0.1;camera.far=100;camera.updateProjectionMatrix();
 
               // This character is a static mesh, so use gentle procedural idle motion.
