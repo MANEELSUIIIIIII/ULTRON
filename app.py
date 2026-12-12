@@ -517,17 +517,6 @@ with right:
                         mime="image/png",
                         key=f"download_image_{len(st.session_state.history)}_{hashlib.sha256(item['image_bytes']).hexdigest()[:10]}",
                     )
-    st.markdown('<div class="panel" style="margin-top:12px"><div class="panel-title">COMMUNICATIONS</div>', unsafe_allow_html=True)
-    logs = st.session_state.get("system_log", []) or [(now.strftime("%H:%M:%S"), "J.A.R.V.I.S. interface initialised.")]
-    noisy_events = {"Incoming operator command.", "Response delivered.", "Voice synthesis prepared."}
-    useful_logs = [(stamp, message) for stamp, message in logs if message not in noisy_events]
-    if useful_logs:
-        for stamp, message in useful_logs[-12:][::-1]:
-            st.markdown(f'<div class="logline"><span class="logtime">SYS &nbsp;{stamp}</span>{message}</div>', unsafe_allow_html=True)
-    else:
-        st.markdown('<div class="command-hint">All systems nominal. No alerts.</div>', unsafe_allow_html=True)
-    st.markdown("</div>", unsafe_allow_html=True)
-    st.caption("SYSTEM MONITOR // Alerts and useful activity appear here.")
 
 # Global Streamlit chat input stays fixed at the bottom of the app viewport.
 chat_value = st.chat_input(
@@ -638,7 +627,7 @@ if prompt or chat_files or voice_ready:
         reply = (
             "My apologies, Sir. I could not reach the AI service, even after attempting "
             "a standard-mode retry. Please check the API key, model availability, quota, "
-            "and connection. The technical error has been recorded in the Communications panel."
+            "and connection. The technical error has been recorded."
         )
         st.session_state.history.append({"role":"assistant","text":reply})
         add_log(f"AI request failed — {safe_detail}")
