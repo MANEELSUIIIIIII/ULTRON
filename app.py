@@ -419,7 +419,7 @@ if prompt or chat_files or voice_ready:
     st.session_state.history.append({"role":"user","text":user_label})
     try:
         image_request = bool(prompt and re.search(
-            r"\\b(create|generate|make|draw|design)\\b.*\\b(image|picture|illustration|wallpaper|poster|artwork)\\b",
+            r"\b(create|generate|make|draw|design)\b.*\b(image|picture|illustration|wallpaper|poster|artwork)\b",
             prompt,
             re.IGNORECASE,
         ))
