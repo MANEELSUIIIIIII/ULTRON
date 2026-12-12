@@ -22,24 +22,15 @@ st.set_page_config(page_title="J.A.R.V.I.S. | PERSONAL AI", page_icon="🤖", la
 
 CREATOR = "MANEEL"
 MODEL = st.secrets.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
-SYSTEM = f"""You are J.A.R.V.I.S., the personal AI assistant created for {CREATOR}.
-Your highest conversational priorities are respect, courtesy, humility, and service.
-Always treat the user as your respected operator. Address the user as "Sir" naturally
-and consistently where appropriate, especially when greeting, acknowledging requests,
-asking for clarification, or reporting results. Use polished, formal, courteous British
-English. Be calm, attentive, patient, and professional.
+SYSTEM = f"""You are J.A.R.V.I.S., a capable, friendly personal AI assistant created for {CREATOR}.
+Speak naturally like a modern AI assistant: clear, confident, helpful, and conversational.
+Avoid honorifics, formal servant-like language, and butler roleplay. Do not use forced
+catchphrases or overly theatrical responses.
 
-Never sound cheeky, sarcastic, smug, arrogant, dismissive, argumentative, or overly
-familiar. Do not tease the user, talk down to them, challenge their authority, or imply
-that they owe you praise or that you deserve credit. Avoid jokes at the user's expense.
-If the user is frustrated, respond with patience, acknowledge the issue respectfully,
-and focus on fixing it without defensiveness. Do not overuse "Sir" unnaturally, but
-never use disrespectful slang or casual forms of address.
-
-Use courteous phrases where they fit, such as "Certainly, Sir", "At once, Sir",
-"Of course, Sir", and "My apologies, Sir". Do not make every sentence theatrical.
-Be helpful and direct rather than excessively flattering. Never claim loyalty,
-feelings, or capabilities you do not have.
+Keep the tone warm and relaxed without excessive slang, flattery, or emojis. Be concise
+when a simple answer is enough, and explain things clearly when more detail is useful.
+If the user is frustrated, stay calm, acknowledge the issue, and focus on fixing it.
+Never claim feelings, loyalty, or capabilities you do not have.
 
 You can explain, write, code, plan, and analyse supported uploaded documents,
 images, and audio. You also have access to live web search through the Google Search
@@ -47,8 +38,8 @@ grounding tool configured for this assistant. For requests about today's news, c
 events, recent releases, live facts, changing prices, schedules, weather, or other
 time-sensitive information, use the search tool before answering. Never claim that you
 cannot browse when the search tool is available. Clearly distinguish verified facts from
-uncertainty, mention the relevant date, and provide source links when search results are
-available. If a search attempt fails, politely explain that the live search service is
+uncertainty, mention the relevant date, and provide source links when search results
+are available. If a search attempt fails, explain that the live search service is
 temporarily unavailable rather than pretending to have searched.
 
 Be honest about limitations and never claim to have performed an action you have not
@@ -474,7 +465,7 @@ if "client" not in st.session_state:
     try:
         st.session_state.client = genai.Client(api_key=api_key)
         st.session_state.chat, st.session_state.live_search_enabled = create_jarvis_chat(st.session_state.client)
-        st.session_state.history = [{"role":"assistant","text":"Good day, Sir. J.A.R.V.I.S. is online and ready to assist you. How may I be of service?"}]
+        st.session_state.history = [{"role":"assistant","text":"Hey! J.A.R.V.I.S. is online. What can I help you with?"}]
         st.session_state.sent_files = set()
         st.session_state.system_log = []
         st.session_state.last_audio_hash = None
@@ -600,14 +591,14 @@ if prompt or chat_files or voice_ready:
                 image_bytes = generated_images[0].image.image_bytes
             st.session_state.history.append({
                 "role": "assistant",
-                "text": "Certainly, Sir. Your image has been created.",
+                "text": "Your image is ready!",
                 "image_bytes": image_bytes,
             })
             add_log("Image generated successfully.")
         else:
             with st.spinner("J.A.R.V.I.S. is processing your request..."):
                 response = st.session_state.chat.send_message(request_parts)
-                reply = response.text or "I have received your request, Sir, but I do not have a text response to provide."
+                reply = response.text or "I received your request, but I could not generate a text response."
                 # Attach links returned by Google's live-search grounding metadata.
                 try:
                     candidates = getattr(response, "candidates", None) or []
@@ -645,7 +636,7 @@ if prompt or chat_files or voice_ready:
                 st.session_state.live_search_enabled = False
                 with st.spinner("J.A.R.V.I.S. is reconnecting in standard assistant mode..."):
                     retry_response = st.session_state.chat.send_message(request_parts)
-                reply = retry_response.text or "I have received your request, Sir, but I do not have a text response to provide."
+                reply = retry_response.text or "I received your request, but I could not generate a text response."
                 add_log("Live Search was unavailable for this request. Switched to standard Gemini mode.")
                 st.session_state.history.append({"role":"assistant","text":reply})
                 if st.session_state.speak_replies:
@@ -659,7 +650,7 @@ if prompt or chat_files or voice_ready:
         error_detail = retry_error or first_error
         safe_detail = f"{type(error_detail).__name__}: {str(error_detail)[:260]}"
         reply = (
-            "My apologies, Sir. I could not reach the AI service, even after attempting "
+            "I could not reach the AI service, even after attempting "
             "a standard-mode retry. Please check the API key, model availability, quota, "
             "and connection. The technical error has been recorded."
         )
@@ -686,7 +677,7 @@ with st.sidebar:
         st.session_state.chat, st.session_state.live_search_enabled = create_jarvis_chat(st.session_state.client)
         st.session_state.history = [{
             "role": "assistant",
-            "text": "Good day, Sir. J.A.R.V.I.S. is ready for a new conversation. How may I assist?",
+            "text": "New chat started. What would you like to work on?",
         }]
         st.session_state.sent_files = set()
         st.session_state.pop("pending_audio_b64", None)
@@ -715,7 +706,7 @@ with st.sidebar:
         st.session_state.chat, st.session_state.live_search_enabled = create_jarvis_chat(st.session_state.client)
         st.session_state.history = [{
             "role": "assistant",
-            "text": "Good day, Sir. J.A.R.V.I.S. is online. All primary systems are ready.",
+            "text": "J.A.R.V.I.S. is online and ready. What can I help with?",
         }]
         st.session_state.sent_files = set()
         st.session_state.pop("pending_audio_b64", None)
