@@ -244,11 +244,18 @@ def file_to_part(upload):
         return f"Attached file: {upload.name}\n\n{data.decode('utf-8', errors='replace')[:120000]}"
     return types.Part.from_bytes(data=data, mime_type=mime)
 
+@st.cache_data(ttl=86400, show_spinner=False)
 def make_speech_audio(text):
     clean = re.sub(r"[*#_>]", "", text)[:1800]
     audio_buffer = io.BytesIO()
     gTTS(clean, lang="en", tld="co.uk").write_to_fp(audio_buffer)
     return base64.b64encode(audio_buffer.getvalue()).decode("ascii")
+
+@st.cache_resource(show_spinner=False)
+def get_genai_client(api_key):
+    """Reuse the authenticated API client across Streamlit reruns and sessions."""
+    return genai.Client(api_key=api_key)
+
 
 def create_jarvis_chat(client):
     """Create a chat with live Google Search, falling back safely if unsupported."""
@@ -326,8 +333,8 @@ def render_neural_core(face_uri, audio_b64=None):
           try{
             const scene=new THREE.Scene();
             const camera=new THREE.PerspectiveCamera(38,stage.clientWidth/Math.max(stage.clientHeight,1),0.1,100);
-            const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+            const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:false,powerPreference:'low-power'});
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));
             renderer.setSize(stage.clientWidth,stage.clientHeight,false);
             renderer.outputColorSpace=THREE.SRGBColorSpace;
             renderer.toneMapping=THREE.ACESFilmicToneMapping;
@@ -390,15 +397,23 @@ def render_neural_core(face_uri, audio_b64=None):
               // This character is a static mesh, so use gentle procedural idle motion.
               loading.textContent='YOUR FRIENDLY AI COMPANION IS READY!';
               const clock=new THREE.Clock();
-              function render(){
-                requestAnimationFrame(render);
+              let lastFrame=0, renderRequest=0;
+              function render(now){
+                renderRequest=requestAnimationFrame(render);
+                if(document.hidden || now-lastFrame<33)return; // cap idle animation near 30 FPS
+                lastFrame=now;
                 const t=clock.getElapsedTime();
                 motionRoot.rotation.y=Math.sin(t*0.42)*0.14;
                 motionRoot.rotation.z=Math.sin(t*0.72)*0.018;
                 motionRoot.position.y=Math.sin(t*1.35)*0.045;
                 renderer.render(scene,camera);
               }
-              render();
+              function onVisibilityChange(){
+                if(document.hidden){cancelAnimationFrame(renderRequest);}
+                else if(!renderRequest)renderRequest=requestAnimationFrame(render);
+              }
+              document.addEventListener('visibilitychange',onVisibilityChange);
+              renderRequest=requestAnimationFrame(render);
             },(event)=>{
               if(event.total)loading.textContent='LOADING YOUR NEW ROBOT '+Math.round(event.loaded/event.total*100)+'%';
             },(error)=>{
@@ -595,7 +610,7 @@ if not api_key:
 
 if "client" not in st.session_state:
     try:
-        st.session_state.client = genai.Client(api_key=api_key)
+        st.session_state.client = get_genai_client(api_key)
         st.session_state.chat, st.session_state.live_search_enabled = create_jarvis_chat(st.session_state.client)
         st.session_state.history = [{"role":"assistant","text":"Hey! J.A.R.V.I.S. is online. What can I help you with?"}]
         st.session_state.sent_files = set()
