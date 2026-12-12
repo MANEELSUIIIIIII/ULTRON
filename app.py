@@ -106,6 +106,57 @@ div[data-testid="stForm"] button[kind="primaryFormSubmit"],div[data-testid="stFo
 div[data-testid="stForm"] button:hover{filter:brightness(1.18);box-shadow:0 0 26px #ff334755!important;transform:translateY(-1px);}
 .login-foot{margin-top:18px;padding-top:13px;border-top:1px solid #45202a;color:#92777e;font:500 9px Rajdhani,sans-serif;letter-spacing:2px;}
 @media(max-width:600px){.login-wrap{margin:2vh auto 0;padding:0 4px}.login-card{padding:24px 16px 20px}.login-heading{letter-spacing:2px}div[data-testid="stForm"]{padding:15px 12px 12px}}
+/* ULTRON login refresh: cool blue glass interface */
+.stApp:has(.login-wrap){
+  background:
+    radial-gradient(ellipse at 50% 8%,rgba(34,130,205,.22),transparent 42%),
+    radial-gradient(ellipse at 8% 85%,rgba(18,90,160,.16),transparent 38%),
+    linear-gradient(145deg,#071321 0%,#0a1b2d 48%,#06101d 100%)!important;
+}
+.stApp:has(.login-wrap) [data-testid="stHeader"]{background:transparent!important}
+.login-wrap{max-width:600px!important;margin:4vh auto 0!important;padding:0 14px!important}
+.login-card{
+  background:linear-gradient(145deg,rgba(15,37,59,.97),rgba(6,18,32,.98))!important;
+  border:1px solid rgba(91,184,239,.48)!important;border-radius:24px!important;
+  padding:38px 42px 30px!important;
+  box-shadow:0 24px 90px rgba(0,0,0,.48),0 0 55px rgba(39,151,226,.15),inset 0 1px rgba(255,255,255,.08)!important;
+  backdrop-filter:blur(18px)!important;
+}
+.login-card:before{background:linear-gradient(90deg,transparent,#58c8ff,transparent)!important;box-shadow:0 0 22px #38bdf8!important;height:2px!important}
+.login-orb{
+  width:92px!important;height:92px!important;margin-bottom:19px!important;
+  border:1px solid #62caff!important;
+  background:radial-gradient(circle at 40% 35%,#1e6b9d 0%,#10334f 55%,#071827 100%)!important;
+  box-shadow:0 0 34px rgba(56,189,248,.34),inset 0 0 25px rgba(56,189,248,.22)!important;
+}
+.login-orb:after{border:1px dashed rgba(125,218,255,.7)!important}
+.login-orb span{font-size:34px!important;text-shadow:0 0 18px #55c8ff!important}
+.login-kicker{color:#75d5ff!important;font-size:10px!important;letter-spacing:4px!important}
+.login-heading{font-size:clamp(30px,5vw,40px)!important;letter-spacing:5px!important;text-shadow:0 0 24px rgba(56,189,248,.32)!important}
+.login-sub{color:#b6d5e9!important;font-size:14px!important;letter-spacing:1.5px!important}
+.login-secure{background:rgba(9,30,48,.8)!important;border:1px solid rgba(96,190,238,.35)!important;color:#c7eaff!important}
+.login-secure i{background:#5ce6b0!important;box-shadow:0 0 12px #5ce6b0!important}
+div[data-testid="stForm"]{
+  background:rgba(4,17,30,.58)!important;border:1px solid rgba(86,165,211,.28)!important;
+  border-radius:16px!important;padding:22px!important;
+}
+div[data-testid="stForm"] label{color:#d6efff!important;font-size:12px!important}
+div[data-testid="stForm"] input{
+  background:rgba(7,24,40,.95)!important;color:#fff!important;
+  border:1px solid #315b78!important;border-radius:10px!important;
+  min-height:48px!important;font-size:15px!important;
+}
+div[data-testid="stForm"] input:focus{border-color:#59c8ff!important;box-shadow:0 0 0 2px rgba(56,189,248,.18)!important}
+div[data-testid="stForm"] input::placeholder{color:#7899b1!important}
+div[data-testid="stForm"] button[kind="primaryFormSubmit"],div[data-testid="stForm"] button{
+  background:linear-gradient(100deg,#0878b9,#21a9df)!important;
+  border:1px solid #69d4ff!important;border-radius:11px!important;
+  min-height:50px!important;font-size:12px!important;letter-spacing:2px!important;
+  box-shadow:0 8px 26px rgba(14,165,233,.24)!important;
+}
+div[data-testid="stForm"] button:hover{filter:brightness(1.12);box-shadow:0 0 30px rgba(56,189,248,.4)!important}
+.login-foot{border-top:1px solid rgba(105,184,224,.2)!important;color:#86a9c0!important;letter-spacing:2px!important}
+@media(max-width:600px){.login-wrap{margin:2vh auto 0!important}.login-card{padding:26px 17px 22px!important}.login-heading{letter-spacing:2px!important}div[data-testid="stForm"]{padding:15px 12px!important}}
 """
 st.markdown(f"<style>{CSS}</style>", unsafe_allow_html=True)
 
