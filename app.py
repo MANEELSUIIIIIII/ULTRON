@@ -330,8 +330,9 @@ def render_neural_core(face_uri, audio_b64=None):
               const clock=new THREE.Clock();
               function render(){
                 requestAnimationFrame(render);
-                const t=clock.getElapsedTime();
-                if(mixer)mixer.update(Math.min(clock.getDelta(),0.05));
+                const delta=Math.min(clock.getDelta(),0.05);
+                const t=clock.elapsedTime;
+                if(mixer)mixer.update(delta);
                 motionRoot.rotation.y=Math.sin(t*0.55)*0.22;
                 motionRoot.rotation.z=Math.sin(t*0.8)*0.025;
                 motionRoot.position.y=Math.sin(t*1.35)*0.055;
