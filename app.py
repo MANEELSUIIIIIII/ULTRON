@@ -225,6 +225,19 @@ def render_neural_core(face_uri, audio_b64=None):
       #robot-canvas{display:block;width:100%;height:100%;outline:none}
       #robot-loading{position:absolute;left:0;right:0;bottom:8px;text-align:center;
         color:#9bd9eb;font:600 10px monospace;letter-spacing:2px;text-shadow:0 0 10px #42bddb66}
+      /* A small voice-activity display sits over the robot's face while it speaks. */
+      .face-audio{position:absolute;z-index:5;left:50%;top:34%;transform:translate(-50%,-50%);
+        display:flex;align-items:center;justify-content:center;gap:5px;width:94px;height:34px;
+        border:1px solid #65e6f099;border-radius:22px;background:#082337a8;
+        box-shadow:0 0 15px #45d9f077,inset 0 0 12px #45d9f033;opacity:0;
+        transition:opacity .2s ease;pointer-events:none;backdrop-filter:blur(5px)}
+      .core.speaking .face-audio{opacity:1}
+      .face-audio .mic{font-size:14px;line-height:1;color:#a9f5ff;text-shadow:0 0 8px #45d9f0}
+      .face-audio i{display:block;width:3px;height:5px;border-radius:3px;background:#79edff;
+        box-shadow:0 0 7px #45d9f0;animation:facebars .48s ease-in-out infinite alternate}
+      .face-audio i:nth-of-type(2n){animation-delay:-.22s}
+      .face-audio i:nth-of-type(3n){animation-delay:-.34s}
+      @keyframes facebars{from{height:4px;opacity:.55}to{height:17px;opacity:1}}
       .avatar-fallback{font-size:230px;color:#20aeca;text-shadow:0 0 45px #56cde0}
       /* The mouth is drawn inside the SVG face; no floating overlay is used. */
       .avatar{transform-origin:50% 50%}
@@ -243,6 +256,7 @@ def render_neural_core(face_uri, audio_b64=None):
     </style></head><body>
       <div class="core" id="core"><div class="label">J.A.R.V.I.S. // NEURAL INTERFACE</div>
       <div class="rings"></div><div class="avatar-zone">FACE_HERE</div>
+      <div class="face-audio" aria-hidden="true"><span class="mic">🎙</span><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <div class="name">J . A . R . V . I . S .</div><div class="state" id="state">SYSTEMS NOMINAL</div>
       <div class="wave">WAVE_HERE</div></div>AUDIO_HERE
       <script type="importmap">
