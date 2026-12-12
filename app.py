@@ -320,6 +320,8 @@ if "auth_user" not in st.session_state:
             st.error("Access denied. Check your credentials.")
             st.stop()
 
+    # Do not render the AI workspace until authentication succeeds.
+    st.stop()
 # CORE
 api_key = st.secrets.get("GEMINI_API_KEY")
 if not api_key:
