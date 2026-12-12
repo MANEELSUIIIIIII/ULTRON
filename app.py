@@ -517,63 +517,95 @@ elif weather_error:
 else:
     st.caption("LIVE WEATHER // City not found. Try another city name.")
 
-# TIMETABLE PAGE — opened from the MY PLANNER sidebar button.
+# TIMETABLE PAGE — a full-width workspace dedicated to planning.
 if st.session_state.get("active_page") == "planner":
-    st.markdown('<div class="topbar"><div class="brand">J.A.R.V.I.S.<small>PERSONAL PLANNER // TIMETABLE</small></div><div class="live-pill">PLANNER ONLINE</div></div>', unsafe_allow_html=True)
-    if st.button("← BACK TO HOME", key="planner_back_home"):
+    st.markdown("""
+    <style>
+    section[data-testid="stSidebar"] {display:none;}
+    button[data-testid="collapsedControl"] {display:none;}
+    .block-container {max-width:1500px!important;padding:1.2rem 2rem 3rem!important;}
+    .planner-hero {padding:22px 26px;border:1px solid #84313e;border-radius:12px;background:linear-gradient(120deg,#210b12,#10090d 65%,#241018);margin-bottom:18px;}
+    .planner-hero h1 {font:700 clamp(24px,3vw,36px) Orbitron,sans-serif;color:#fff;margin:0;}
+    .planner-hero p {font:500 13px Rajdhani,sans-serif;color:#c8aeb4;letter-spacing:1.5px;margin:8px 0 0;}
+    .planner-panel {padding:16px;border:1px solid #642b36;border-radius:10px;background:linear-gradient(145deg,#160c10,#0c090b);min-height:460px;}
+    </style>
+    <div class="planner-hero"><h1>MY PLANNER</h1><p>WEEKLY TIMETABLE · TASKS · DAILY ORGANISATION</p></div>
+    """, unsafe_allow_html=True)
+    if st.button("← BACK TO J.A.R.V.I.S.", key="planner_back_home"):
         st.session_state.active_page = "home"
         st.rerun()
+
     st.session_state.setdefault("planner_schedule", [])
     st.session_state.setdefault("planner_tasks", [])
     day_order = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
-    st.markdown("## 📅 WEEKLY TIMETABLE")
-    st.caption("Build your weekly class and activity schedule.")
-    with st.form("planner_schedule_form", clear_on_submit=True):
-        schedule_cols = st.columns(3)
-        schedule_day = schedule_cols[0].selectbox("DAY", day_order, key="planner_schedule_day")
-        schedule_time = schedule_cols[1].time_input("START TIME", value=datetime.strptime("08:00", "%H:%M").time(), key="planner_schedule_time")
-        schedule_subject = schedule_cols[2].text_input("SUBJECT / ACTIVITY", placeholder="e.g. Mathematics", key="planner_schedule_subject")
-        schedule_submit = st.form_submit_button("＋ ADD TO TIMETABLE", use_container_width=True)
-    if schedule_submit:
-        if schedule_subject.strip():
-            st.session_state.planner_schedule.append({"day": schedule_day, "time": schedule_time.strftime("%H:%M"), "subject": schedule_subject.strip()})
-            st.rerun()
-        else:
-            st.warning("Enter a subject or activity first.")
-    if st.session_state.planner_schedule:
-        for idx, entry in sorted(enumerate(st.session_state.planner_schedule), key=lambda item: (day_order.index(item[1]["day"]), item[1]["time"])):
-            entry_cols = st.columns([5, 1])
-            entry_cols[0].markdown(f"**{entry['day']} · {entry['time']}**  \\n{entry['subject']}")
-            if entry_cols[1].button("✕ REMOVE", key=f"delete_schedule_{idx}", help="Remove this timetable entry"):
-                st.session_state.planner_schedule.pop(idx)
+    completed_tasks = sum(1 for task in st.session_state.planner_tasks if task.get("done"))
+    total_tasks = len(st.session_state.planner_tasks)
+    metric_cols = st.columns(3)
+    metric_cols[0].metric("TIMETABLE ENTRIES", len(st.session_state.planner_schedule))
+    metric_cols[1].metric("TOTAL TASKS", total_tasks)
+    metric_cols[2].metric("TASKS COMPLETED", completed_tasks)
+
+    timetable_col, tasks_col = st.columns([1.08, 1], gap="large")
+    with timetable_col:
+        st.markdown("## 📅 WEEKLY TIMETABLE")
+        st.caption("Add classes, study sessions, activities and other events.")
+        with st.form("planner_schedule_form", clear_on_submit=True):
+            schedule_day = st.selectbox("DAY", day_order, key="planner_schedule_day")
+            schedule_time = st.time_input("START TIME", value=datetime.strptime("08:00", "%H:%M").time(), key="planner_schedule_time")
+            schedule_subject = st.text_input("SUBJECT / ACTIVITY", placeholder="e.g. Mathematics", key="planner_schedule_subject")
+            schedule_submit = st.form_submit_button("＋ ADD TO TIMETABLE", use_container_width=True)
+        if schedule_submit:
+            if schedule_subject.strip():
+                st.session_state.planner_schedule.append({"day": schedule_day, "time": schedule_time.strftime("%H:%M"), "subject": schedule_subject.strip()})
                 st.rerun()
-    else:
-        st.info("Your timetable is empty. Add your first class or activity above.")
-    st.divider()
-    st.markdown("## ✅ TASKS & TO-DO")
-    with st.form("planner_task_form", clear_on_submit=True):
-        task_cols = st.columns([3, 1])
-        task_text = task_cols[0].text_input("NEW TASK", placeholder="e.g. Finish science homework", key="planner_new_task")
-        task_due = task_cols[1].date_input("DUE DATE", value=datetime.now(ZoneInfo("Asia/Kolkata")).date(), key="planner_task_due")
-        task_submit = st.form_submit_button("＋ ADD TASK", use_container_width=True)
-    if task_submit:
-        if task_text.strip():
-            st.session_state.planner_tasks.append({"text": task_text.strip(), "due": task_due.isoformat(), "done": False})
-            st.rerun()
+            else:
+                st.warning("Enter a subject or activity first.")
+        st.divider()
+        if st.session_state.planner_schedule:
+            for day in day_order:
+                day_entries = [(idx, entry) for idx, entry in enumerate(st.session_state.planner_schedule) if entry["day"] == day]
+                if day_entries:
+                    st.markdown(f"### {day.upper()}")
+                    for idx, entry in sorted(day_entries, key=lambda item: item[1]["time"]):
+                        entry_cols = st.columns([4, 1])
+                        entry_cols[0].markdown(f"**{entry['time']}**  ·  {entry['subject']}")
+                        if entry_cols[1].button("REMOVE", key=f"delete_schedule_{idx}"):
+                            st.session_state.planner_schedule.pop(idx)
+                            st.rerun()
         else:
-            st.warning("Type a task before adding it.")
-    if st.session_state.planner_tasks:
-        for idx, task in enumerate(st.session_state.planner_tasks):
-            task_cols = st.columns([5, 1])
-            checked = task_cols[0].checkbox(f"{task['text']} · {task['due']}", value=task["done"], key=f"planner_task_check_{idx}_{task['text'][:18]}")
-            st.session_state.planner_tasks[idx]["done"] = checked
-            if task_cols[1].button("✕", key=f"delete_task_{idx}", help="Delete this task"):
-                st.session_state.planner_tasks.pop(idx)
+            st.info("Your timetable is empty. Add your first class or activity above.")
+
+    with tasks_col:
+        st.markdown("## ✅ TASKS & TO-DO")
+        st.caption("Keep track of homework, goals and things you need to finish.")
+        with st.form("planner_task_form", clear_on_submit=True):
+            task_text = st.text_input("NEW TASK", placeholder="e.g. Finish science homework", key="planner_new_task")
+            task_due = st.date_input("DUE DATE", value=datetime.now(ZoneInfo("Asia/Kolkata")).date(), key="planner_task_due")
+            task_submit = st.form_submit_button("＋ ADD TASK", use_container_width=True)
+        if task_submit:
+            if task_text.strip():
+                st.session_state.planner_tasks.append({"text": task_text.strip(), "due": task_due.isoformat(), "done": False})
                 st.rerun()
-        completed = sum(1 for task in st.session_state.planner_tasks if task["done"])
-        st.caption(f"{completed} of {len(st.session_state.planner_tasks)} tasks completed")
-    else:
-        st.info("No tasks yet. Add something you want to get done.")
+            else:
+                st.warning("Type a task before adding it.")
+        st.divider()
+        if st.session_state.planner_tasks:
+            for idx, task in enumerate(st.session_state.planner_tasks):
+                task_cols = st.columns([4, 1])
+                checked = task_cols[0].checkbox(
+                    f"{task['text']}  ·  Due {task['due']}",
+                    value=task["done"],
+                    key=f"planner_task_check_{idx}_{task['text'][:18]}",
+                )
+                st.session_state.planner_tasks[idx]["done"] = checked
+                if task_cols[1].button("DELETE", key=f"delete_task_{idx}"):
+                    st.session_state.planner_tasks.pop(idx)
+                    st.rerun()
+            completed_tasks = sum(1 for task in st.session_state.planner_tasks if task["done"])
+            st.progress(completed_tasks / len(st.session_state.planner_tasks))
+            st.caption(f"{completed_tasks} of {len(st.session_state.planner_tasks)} tasks completed")
+        else:
+            st.info("No tasks yet. Add something you want to get done.")
 else:
     # MAIN WORKSPACE — ROBOT CENTRE, CHAT RIGHT; CONTROLS LIVE IN SIDEBAR
     centre, right = st.columns([1.22, 1.0], gap="medium")
