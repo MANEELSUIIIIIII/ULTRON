@@ -94,50 +94,82 @@ div[data-testid="stFileUploader"]{background:#10090c;border:1px dashed #8d3a47;b
 st.markdown(f"<style>{CSS}</style>", unsafe_allow_html=True)
 
 def face_data_uri():
-    # Angular charcoal-and-crimson J.A.R.V.I.S. mask, based on the operator's latest reference.
-    # The mouth opening is part of this SVG so speech animation stays inside the actual face.
-    robot_svg = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 376 422">
+    """More realistic metallic Ultron-style face with talking mouth animation."""
+    robot_svg = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 460">
       <defs>
-        <linearGradient id="shell" x1="0" y1="0" x2="1" y2="1">
-          <stop stop-color="#f4f7fa"/><stop offset=".18" stop-color="#7c8792"/>
-          <stop offset=".48" stop-color="#252d37"/><stop offset=".78" stop-color="#111821"/><stop offset="1" stop-color="#e1e7ed"/>
+        <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1">
+          <stop stop-color="#e8eef5"/><stop offset=".25" stop-color="#9aa7b5"/>
+          <stop offset=".55" stop-color="#3a4552"/><stop offset=".8" stop-color="#1a222c"/><stop offset="1" stop-color="#c5d0db"/>
         </linearGradient>
-        <linearGradient id="face" x1="0" y1="0" x2=".8" y2="1">
-          <stop stop-color="#66717e"/><stop offset=".32" stop-color="#202832"/><stop offset=".72" stop-color="#090e15"/><stop offset="1" stop-color="#303a46"/>
+        <linearGradient id="faceDark" x1="0" y1="0" x2="0.7" y2="1">
+          <stop stop-color="#6b7683"/><stop offset=".3" stop-color="#2a333e"/><stop offset=".7" stop-color="#0d131a"/><stop offset="1" stop-color="#3a4654"/>
         </linearGradient>
-        <linearGradient id="blade" x1="0" y1="0" x2="1" y2="1">
-          <stop stop-color="#f6fbff"/><stop offset=".28" stop-color="#64717e"/><stop offset=".62" stop-color="#171e27"/><stop offset="1" stop-color="#d9e0e8"/>
+        <linearGradient id="plate" x1="0" y1="0" x2="1" y2="1">
+          <stop stop-color="#f0f5fa"/><stop offset=".3" stop-color="#7a8794"/><stop offset=".65" stop-color="#1c252f"/><stop offset="1" stop-color="#d0d8e2"/>
         </linearGradient>
         <filter id="redGlow" x="-80%" y="-80%" width="260%" height="260%">
-          <feGaussianBlur stdDeviation="4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          <feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
         </filter>
-        <clipPath id="faceClip"><path d="M83 83 Q103 18 188 10 Q273 18 293 83 L314 193 L287 310 Q258 378 188 414 Q118 378 89 310 L62 193Z"/></clipPath>
+        <filter id="softGlow" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
       </defs>
-      <path d="M98 24 Q46 91 36 187 Q39 292 100 389 L81 270 Q67 151 98 24Z" fill="url(#blade)" stroke="#dce4ec" stroke-width="4"/>
-      <path d="M278 24 Q330 91 340 187 Q337 292 276 389 L295 270 Q309 151 278 24Z" fill="url(#blade)" stroke="#dce4ec" stroke-width="4"/>
-      <path d="M83 83 Q103 18 188 10 Q273 18 293 83 L314 193 L287 310 Q258 378 188 414 Q118 378 89 310 L62 193Z" fill="url(#shell)" stroke="#f0f4f7" stroke-width="4"/>
-      <path d="M97 88 Q116 34 188 27 Q260 34 279 88 L296 191 L270 300 Q244 359 188 389 Q132 359 106 300 L80 191Z" fill="url(#face)" stroke="#111820" stroke-width="8"/>
-      <path d="M116 68 L177 34 L188 160 L143 207 L104 166Z M260 68 L199 34 L188 160 L233 207 L272 166Z" fill="url(#blade)" stroke="#0a1017" stroke-width="8"/>
-      <path d="M188 3 L188 183" stroke="#ff5365" stroke-width="3" opacity=".8"/>
-      <path d="M102 105 Q133 153 177 183 L188 198 L199 183 Q243 153 274 105" fill="none" stroke="#080d14" stroke-width="17"/>
-      <path d="M94 202 L157 190 L181 217 L155 248 L108 236Z M282 202 L219 190 L195 217 L221 248 L268 236Z" fill="#080c12" stroke="#9ba6b1" stroke-width="5"/>
-      <path d="M108 211 L156 202 L171 218 L151 235 L119 229Z M268 211 L220 202 L205 218 L225 235 L257 229Z" fill="#ff1739" filter="url(#redGlow)"/>
-      <path d="M114 213 L156 206 L169 218 M262 213 L220 206 L207 218" fill="none" stroke="#fff" stroke-width="2.5"/>
-      <path d="M101 251 L159 255 L176 289 L146 325 L108 295Z M275 251 L217 255 L200 289 L230 325 L268 295Z" fill="url(#blade)" stroke="#101720" stroke-width="5"/>
-      <path d="M105 263 L126 323 L157 351 M271 263 L250 323 L219 351" fill="none" stroke="#ff2946" stroke-width="4" filter="url(#redGlow)"/>
-      <path d="M188 190 L164 260 L188 280 L212 260Z" fill="#111923" stroke="#7f8b98" stroke-width="4"/>
-      <path d="M160 284 Q188 294 216 284" fill="none" stroke="#ff334d" stroke-width="4" filter="url(#redGlow)"/>
+
+      <!-- Side blades / cheek guards -->
+      <path d="M95 40 Q40 110 32 210 Q38 320 105 410 L85 290 Q70 160 95 40Z" fill="url(#plate)" stroke="#c8d2dc" stroke-width="3.5"/>
+      <path d="M305 40 Q360 110 368 210 Q362 320 295 410 L315 290 Q330 160 305 40Z" fill="url(#plate)" stroke="#c8d2dc" stroke-width="3.5"/>
+
+      <!-- Main skull shell -->
+      <path d="M90 95 Q115 25 200 15 Q285 25 310 95 L335 210 L305 340 Q275 415 200 450 Q125 415 95 340 L65 210Z" fill="url(#metal)" stroke="#e8eef5" stroke-width="3.5"/>
+
+      <!-- Face plate -->
+      <path d="M108 105 Q130 42 200 35 Q270 42 292 105 L312 210 L285 330 Q255 395 200 425 Q145 395 115 330 L88 210Z" fill="url(#faceDark)" stroke="#111820" stroke-width="7"/>
+
+      <!-- Forehead plates -->
+      <path d="M125 80 L185 40 L200 165 L155 215 L115 170Z" fill="url(#plate)" stroke="#0a1017" stroke-width="6"/>
+      <path d="M275 80 L215 40 L200 165 L245 215 L285 170Z" fill="url(#plate)" stroke="#0a1017" stroke-width="6"/>
+
+      <!-- Center ridge -->
+      <path d="M200 20 L200 190" stroke="#ff3a4d" stroke-width="3.5" opacity=".85" filter="url(#softGlow)"/>
+
+      <!-- Brow / eye sockets -->
+      <path d="M110 125 Q145 175 185 200 L200 215 L215 200 Q255 175 290 125" fill="none" stroke="#080d14" stroke-width="16"/>
+
+      <!-- Eye housings -->
+      <path d="M105 215 L165 200 L190 230 L160 265 L115 250Z" fill="#080c12" stroke="#9ba6b1" stroke-width="4.5"/>
+      <path d="M295 215 L235 200 L210 230 L240 265 L285 250Z" fill="#080c12" stroke="#9ba6b1" stroke-width="4.5"/>
+
+      <!-- Glowing red eyes -->
+      <path d="M118 225 L163 213 L180 232 L155 252 L125 245Z" fill="#ff1435" filter="url(#redGlow)"/>
+      <path d="M282 225 L237 213 L220 232 L245 252 L275 245Z" fill="#ff1435" filter="url(#redGlow)"/>
+      <path d="M125 228 L162 218 L176 232" fill="none" stroke="#fff" stroke-width="2.2"/>
+      <path d="M275 228 L238 218 L224 232" fill="none" stroke="#fff" stroke-width="2.2"/>
+
+      <!-- Cheek / lower face plates -->
+      <path d="M110 270 L165 275 L185 315 L150 355 L115 320Z" fill="url(#plate)" stroke="#101720" stroke-width="4.5"/>
+      <path d="M290 270 L235 275 L215 315 L250 355 L285 320Z" fill="url(#plate)" stroke="#101720" stroke-width="4.5"/>
+      <path d="M115 285 L135 350 L165 380" fill="none" stroke="#ff2946" stroke-width="3.5" filter="url(#redGlow)"/>
+      <path d="M285 285 L265 350 L235 380" fill="none" stroke="#ff2946" stroke-width="3.5" filter="url(#redGlow)"/>
+
+      <!-- Nose bridge -->
+      <path d="M200 205 L175 280 L200 300 L225 280Z" fill="#111923" stroke="#7f8b98" stroke-width="4"/>
+      <path d="M170 305 Q200 318 230 305" fill="none" stroke="#ff334d" stroke-width="3.5" filter="url(#redGlow)"/>
+
+      <!-- === TALKING MOUTH (this part moves) === -->
       <g id="mouth-opening">
-        <path d="M145 300 Q188 313 231 300 L220 330 Q188 347 156 330Z" fill="#03060b" stroke="#9aa6b2" stroke-width="5"/>
-        <path d="M157 307 Q188 316 219 307 L211 323 Q188 334 165 323Z" fill="#05080d"/>
-        <path d="M164 309 Q188 316 212 309" fill="none" stroke="#ff354d" stroke-width="3" filter="url(#redGlow)"/>
+        <path d="M155 320 Q200 338 245 320 L230 355 Q200 375 170 355Z" fill="#03060b" stroke="#9aa6b2" stroke-width="5"/>
+        <path d="M168 328 Q200 340 232 328 L222 348 Q200 360 178 348Z" fill="#05080d"/>
+        <path d="M175 330 Q200 340 225 330" fill="none" stroke="#ff354d" stroke-width="3" filter="url(#redGlow)"/>
       </g>
-      <path d="M131 332 L145 375 L188 399 L231 375 L245 332 L218 345 L188 351 L158 345Z" fill="url(#shell)" stroke="#0a1119" stroke-width="5"/>
-      <path d="M174 360 L174 385 M184 363 L184 391 M194 363 L194 391 M204 360 L204 385" stroke="#b9c5d0" stroke-width="3"/>
-      <path d="M84 191 L102 265 M292 191 L274 265" stroke="#f3f6fa" stroke-width="3" opacity=".65"/>
+
+      <!-- Chin / jaw -->
+      <path d="M140 360 L155 410 L200 440 L245 410 L260 360 L230 375 L200 382 L170 375Z" fill="url(#metal)" stroke="#0a1119" stroke-width="4.5"/>
+      <path d="M185 395 L185 425 M195 398 L195 432 M205 398 L205 432 M215 395 L215 425" stroke="#b9c5d0" stroke-width="2.8"/>
+
+      <!-- Side highlights -->
+      <path d="M92 210 L112 290 M308 210 L288 290" stroke="#f0f5fa" stroke-width="2.8" opacity=".55"/>
     </svg>"""
     return robot_svg
-
 def wave_html():
     return '<div class="wave">' + "".join("<i></i>" for _ in range(42)) + "</div>"
 
