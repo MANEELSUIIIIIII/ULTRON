@@ -119,58 +119,24 @@ div[data-testid="stForm"] button:hover{filter:brightness(1.18);box-shadow:0 0 26
 st.markdown(f"<style>{CSS}</style>", unsafe_allow_html=True)
 
 def face_data_uri():
-    """Friendly rounded blue companion robot with an integrated talking mouth."""
-    robot_svg = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 460">
-      <defs>
-        <linearGradient id="friendlyShell" x1="0" y1="0" x2="1" y2="1">
-          <stop stop-color="#f4fbff"/><stop offset=".48" stop-color="#a9d9ed"/><stop offset="1" stop-color="#5d9fca"/>
-        </linearGradient>
-        <linearGradient id="friendlyFace" x1="0" y1="0" x2="0" y2="1">
-          <stop stop-color="#254b70"/><stop offset="1" stop-color="#142d4b"/>
-        </linearGradient>
-        <filter id="friendlyGlow" x="-60%" y="-60%" width="220%" height="220%">
-          <feGaussianBlur stdDeviation="4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-        </filter>
-      </defs>
-
-      <!-- Soft rounded side pieces -->
-      <rect x="38" y="170" width="48" height="112" rx="24" fill="#78b8d8" stroke="#dff6ff" stroke-width="5"/>
-      <rect x="314" y="170" width="48" height="112" rx="24" fill="#78b8d8" stroke="#dff6ff" stroke-width="5"/>
-
-      <!-- Rounded friendly head -->
-      <rect x="66" y="34" width="268" height="330" rx="112" fill="url(#friendlyShell)" stroke="#e7f8ff" stroke-width="7"/>
-      <rect x="86" y="72" width="228" height="260" rx="88" fill="url(#friendlyFace)" stroke="#6faed0" stroke-width="5"/>
-
-      <!-- Small antenna with a soft blue tip -->
-      <path d="M200 38 V17" stroke="#8cc9e5" stroke-width="12" stroke-linecap="round"/>
-      <circle cx="200" cy="15" r="13" fill="#8bdcf2" stroke="#e8fbff" stroke-width="4" filter="url(#friendlyGlow)"/>
-
-      <!-- Big gentle eyes -->
-      <ellipse cx="145" cy="190" rx="31" ry="39" fill="#071b31"/>
-      <ellipse cx="255" cy="190" rx="31" ry="39" fill="#071b31"/>
-      <ellipse cx="145" cy="190" rx="22" ry="29" fill="#69d9f4" filter="url(#friendlyGlow)"/>
-      <ellipse cx="255" cy="190" rx="22" ry="29" fill="#69d9f4" filter="url(#friendlyGlow)"/>
-      <circle cx="136" cy="178" r="8" fill="#ffffff"/>
-      <circle cx="246" cy="178" r="8" fill="#ffffff"/>
-
-      <!-- Warm cheek accents -->
-      <ellipse cx="111" cy="245" rx="18" ry="9" fill="#f4a9b7" opacity=".75"/>
-      <ellipse cx="289" cy="245" rx="18" ry="9" fill="#f4a9b7" opacity=".75"/>
-
-      <!-- Integrated animated talking mouth -->
-      <g id="mouth-opening">
-        <path d="M157 257 Q200 275 243 257 Q240 292 200 298 Q160 292 157 257Z" fill="#081a2d" stroke="#9edff3" stroke-width="5"/>
-        <path d="M171 263 Q200 273 229 263 Q222 279 200 281 Q178 279 171 263Z" fill="#ffffff"/>
-        <path d="M177 286 Q200 293 223 286" fill="none" stroke="#75d7ee" stroke-width="3" stroke-linecap="round"/>
-      </g>
-
-      <!-- Rounded neck and little shoulders -->
-      <rect x="169" y="352" width="62" height="24" rx="12" fill="#79b9d8"/>
-      <path d="M93 421 Q100 373 151 370 H249 Q300 373 307 421 Q200 452 93 421Z" fill="url(#friendlyShell)" stroke="#e7f8ff" stroke-width="6"/>
-      <rect x="171" y="390" width="58" height="22" rx="11" fill="#28577b"/>
-      <circle cx="200" cy="401" r="6" fill="#8ee5f7"/>
-    </svg>"""
-    return robot_svg
+    """Friendly 3D robot viewer using the lightweight CC0 GLB model."""
+    return """
+      <model-viewer
+        id="jarvis-3d-robot"
+        src="https://models.codelove.in/library/q-robot/robot.glb"
+        alt="Friendly blue JARVIS 3D robot"
+        camera-controls
+        auto-rotate
+        rotation-per-second="12deg"
+        interaction-prompt="none"
+        shadow-intensity="0.65"
+        exposure="1.15"
+        environment-image="neutral"
+        camera-orbit="0deg 75deg 4.5m"
+        field-of-view="32deg"
+        style="width:100%;height:100%;background:transparent;--poster-color:transparent;">
+      </model-viewer>
+    """
 def wave_html():
     return '<div class="wave">' + "".join("<i></i>" for _ in range(42)) + "</div>"
 
@@ -271,6 +237,9 @@ def render_neural_core(face_uri, audio_b64=None):
       .avatar-zone{height:420px;width:100%;display:flex;align-items:center;justify-content:center;position:relative;z-index:2}
       .avatar{display:block;width:min(76%,440px);height:410px;object-fit:contain;
         filter:drop-shadow(0 0 22px #42bddb55);animation:float 4s ease-in-out infinite,glow 3s ease-in-out infinite}
+      #jarvis-3d-robot{display:block;width:min(92%,500px);height:420px;margin:auto;
+        background:transparent;filter:drop-shadow(0 12px 22px #42bddb44);
+        animation:float 4.5s ease-in-out infinite}
       .avatar-fallback{font-size:230px;color:#20aeca;text-shadow:0 0 45px #56cde0}
       /* The mouth is drawn inside the SVG face; no floating overlay is used. */
       .avatar{transform-origin:50% 50%}
@@ -291,6 +260,7 @@ def render_neural_core(face_uri, audio_b64=None):
       <div class="rings"></div><div class="avatar-zone">FACE_HERE</div>
       <div class="name">J . A . R . V . I . S .</div><div class="state" id="state">SYSTEMS NOMINAL</div>
       <div class="wave">WAVE_HERE</div></div>AUDIO_HERE
+      <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
       <script>
         const a=document.getElementById('voice'),c=document.getElementById('core');
         const s=document.getElementById('state'),m=document.getElementById('mouth-opening');
