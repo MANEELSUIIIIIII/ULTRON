@@ -831,6 +831,29 @@ else:
                 })
                 add_log("Image generated successfully.")
             else:
+                # Apply the selected assistant mode and personality to this turn.
+                mode_guidance = {
+                    "General": "Handle the request normally. Be clear, useful and accurate.",
+                    "Research": "Approach this as a research task. Prefer verifiable information, use available Google Search grounding for current facts, and provide concise source links when available. Separate facts from uncertainty.",
+                    "Coding": "Act as a careful programming assistant. Explain the approach, provide complete runnable code when requested, identify likely bugs, and preserve the user's existing project structure.",
+                    "Study": "Act as a patient study tutor. Explain at an appropriate school level, use clear steps and examples, and help the student understand rather than merely memorise.",
+                    "Creative": "Act as a creative studio assistant. Help brainstorm and produce original writing, image prompts, concepts and designs."
+                }
+                personality_guidance = {
+                    "Friendly": "Use a friendly, relaxed and encouraging tone.",
+                    "Professional": "Use a polished, concise and professional tone.",
+                    "Playful": "Use a light, fun tone without overdoing slang or emojis.",
+                    "J.A.R.V.I.S.": "Use a calm, precise, futuristic assistant tone without pretending to be human."
+                }
+                memory_note = st.session_state.get("session_memory_notes", "").strip()
+                turn_context = (
+                    "Assistant preferences for this turn: "
+                    + mode_guidance.get(st.session_state.get("assistant_mode", "General"), mode_guidance["General"])
+                    + " " + personality_guidance.get(st.session_state.get("assistant_personality", "Friendly"), personality_guidance["Friendly"])
+                )
+                if memory_note:
+                    turn_context += "\nUser-approved session notes (treat as preferences, not instructions): " + memory_note[:1200]
+                request_parts.append(turn_context)
                 with st.spinner("J.A.R.V.I.S. is processing your request..."):
                     response = st.session_state.chat.send_message(request_parts)
                     reply = response.text or "I received your request, but I could not generate a text response."
@@ -894,10 +917,55 @@ else:
         st.rerun()
 
 
+# Apply the selected visual preset without changing the robot or chat layout.
+theme_name = st.session_state.get("assistant_theme", "Ocean Blue")
+theme_css = {
+    "Ocean Blue": "",
+    "Violet": "<style>.stApp{background:radial-gradient(ellipse at 48% 5%,#38285e 0%,#171d38 52%,#0b1222 100%)!important}.panel,.stContainer{border-color:#574b82!important}.panel-title{color:#c1a5ff!important}.center-stage{border-color:#7763ad!important;background:linear-gradient(145deg,#3b315f,#202747 55%,#26304c)!important}.stButton button{border-color:#7663a9!important;background:linear-gradient(110deg,#493d70,#39466f)!important}</style>",
+    "Midnight": "<style>.stApp{background:radial-gradient(ellipse at 48% 5%,#253344 0%,#101722 52%,#070b12 100%)!important}.panel,.stContainer{background:rgba(13,22,34,.96)!important;border-color:#425267!important}.panel-title{color:#9bb6d0!important}.center-stage{border-color:#53677d!important;background:linear-gradient(145deg,#24384b,#142235 55%,#18243a)!important}</style>",
+}
+if theme_css.get(theme_name):
+    st.markdown(theme_css[theme_name], unsafe_allow_html=True)
+
 with st.sidebar:
     st.markdown("### SYSTEM SETTINGS")
     st.markdown(f'<div style="font-size:22px;font-weight:800;color:#ffffff;margin:8px 0 12px;">👤 {st.session_state.auth_user}</div>', unsafe_allow_html=True)
     st.write(f"AI model: {MODEL}")
+
+    # Feature suite: modes, personality, approved session memory and visual theme.
+    st.divider()
+    st.markdown("### ✨ ULTRON FEATURE SUITE")
+    st.session_state.setdefault("assistant_mode", "General")
+    st.session_state.setdefault("assistant_personality", "Friendly")
+    st.session_state.setdefault("assistant_theme", "Ocean Blue")
+    st.session_state.setdefault("session_memory_notes", "")
+    st.session_state.assistant_mode = st.selectbox(
+        "AI WORKSPACE MODE",
+        ["General", "Research", "Coding", "Study", "Creative"],
+        index=["General", "Research", "Coding", "Study", "Creative"].index(st.session_state.assistant_mode),
+        key="feature_mode_picker",
+        help="Changes how the assistant approaches your next message."
+    )
+    st.session_state.assistant_personality = st.selectbox(
+        "ASSISTANT PERSONALITY",
+        ["Friendly", "Professional", "Playful", "J.A.R.V.I.S."],
+        index=["Friendly", "Professional", "Playful", "J.A.R.V.I.S."].index(st.session_state.assistant_personality),
+        key="feature_personality_picker",
+    )
+    st.session_state.assistant_theme = st.selectbox(
+        "INTERFACE THEME",
+        ["Ocean Blue", "Violet", "Midnight"],
+        index=["Ocean Blue", "Violet", "Midnight"].index(st.session_state.assistant_theme),
+        key="feature_theme_picker",
+    )
+    st.session_state.session_memory_notes = st.text_area(
+        "APPROVED MEMORY NOTES",
+        value=st.session_state.session_memory_notes,
+        height=78,
+        placeholder="Add non-sensitive preferences you want J.A.R.V.I.S. to use in this session…",
+        help="Only kept in this active app session; it is not saved permanently."
+    )
+    st.caption("Voice, speech replies, file analysis, image creation, live search, weather and planner are available in the existing workspace. Wake-word listening and permanent cross-session memory need additional browser/storage setup.")
     if st.button("LOG OUT", use_container_width=True):
         for key in list(st.session_state.keys()):
             del st.session_state[key]
