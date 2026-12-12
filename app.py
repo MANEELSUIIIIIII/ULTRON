@@ -302,7 +302,7 @@ def render_neural_core(face_uri, audio_b64=None):
               mouthInner.scale.set(size.x*scale*0.082,scaledHeight*0.007,0.012);
               mouthInner.position.z=0.012;
               mouthGroup.add(mouthOuter,mouthInner);
-              mouthGroup.position.set(0,scaledHeight*0.22,(box.max.z-center.z)*scale+0.018);
+              mouthGroup.position.set(0,scaledHeight*0.18,(box.max.z-center.z)*scale+0.018);
               motionRoot.add(mouthGroup);
               window.jarvisSetMouth=(open)=>{
                 const amount=Math.max(0.08,Math.min(1.15,open));
