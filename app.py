@@ -280,7 +280,7 @@ def render_neural_core(face_uri, audio_b64=None):
     face = (face_uri.replace("<svg ", '<svg class="avatar" role="img" aria-label="J.A.R.V.I.S. robot face" ', 1)
             if face_uri else '<div class="avatar-fallback">◈</div>')
     audio = f'<audio id="voice" src="data:audio/mp3;base64,{audio_b64}" autoplay controls playsinline></audio>' if audio_b64 else ""
-    wave = "".join("<i></i>" for _ in range(48))
+    wave = "".join("<i></i>" for _ in range(24))
     html = """<!doctype html><html><head><meta charset="utf-8"><style>
       *{box-sizing:border-box} html,body{margin:0;background:transparent;color:#fff;font-family:Arial,sans-serif}
       .core{height:570px;width:100%;position:relative;overflow:hidden;border:1px solid #416985;border-radius:22px;
@@ -409,7 +409,7 @@ def render_neural_core(face_uri, audio_b64=None):
                 renderer.render(scene,camera);
               }
               function onVisibilityChange(){
-                if(document.hidden){cancelAnimationFrame(renderRequest);}
+                if(document.hidden){cancelAnimationFrame(renderRequest);renderRequest=0;}
                 else if(!renderRequest)renderRequest=requestAnimationFrame(render);
               }
               document.addEventListener('visibilitychange',onVisibilityChange);
