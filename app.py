@@ -696,7 +696,7 @@ with st.sidebar:
         if st.session_state.planner_schedule:
             for idx, entry in sorted(enumerate(st.session_state.planner_schedule), key=lambda item: (day_order.index(item[1]["day"]), item[1]["time"])):
                 schedule_cols = st.columns([4, 1])
-                schedule_cols[0].markdown(f"**{entry['day'][:3]} · {entry['time']}**  \\n{entry['subject']}")
+                schedule_cols[0].markdown(f"**{entry['day'][:3]} · {entry['time']}**  \n{entry['subject']}")
                 if schedule_cols[1].button("✕", key=f"delete_schedule_{idx}", help="Remove this timetable entry"):
                     st.session_state.planner_schedule.pop(idx)
                     st.rerun()
