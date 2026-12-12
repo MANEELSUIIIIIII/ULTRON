@@ -501,6 +501,58 @@ with centre:
     st.markdown('<div class="panel-title" style="margin-top:14px">YOUR AI COMPANION // COMMAND CENTRE</div>', unsafe_allow_html=True)
     st.caption("Type a message, attach files, or use the microphone — all in one command bar.")
 
+    # FOOTER + ESSENTIAL AI TOOLS
+    st.markdown('<div class="panel-title" style="margin-top:12px">OPERATOR TOOLS</div>', unsafe_allow_html=True)
+    tool_a, tool_b, tool_c = st.columns([1,1,1], gap="small")
+    with tool_a:
+        if st.button("NEW CHAT", use_container_width=True):
+            st.session_state.chat, st.session_state.live_search_enabled = create_jarvis_chat(st.session_state.client)
+            st.session_state.history = [{
+                "role": "assistant",
+                "text": "Good day, Sir. J.A.R.V.I.S. is ready for a new conversation. How may I assist?",
+            }]
+            st.session_state.sent_files = set()
+            st.session_state.pop("pending_audio_b64", None)
+            add_log("New conversation started.")
+            st.rerun()
+    with tool_b:
+        st.session_state.speak_replies = st.toggle("Speak replies", value=st.session_state.speak_replies)
+        if st.button("STOP AUDIO", use_container_width=True):
+            st.session_state.pop("pending_audio_b64", None)
+            add_log("Audio stop requested by operator.")
+            st.rerun()
+    with tool_c:
+        conversation_text = "\n\n".join(
+            f"{item['role'].upper()}: {item['text']}" for item in st.session_state.history
+        )
+        st.download_button(
+            "EXPORT CHAT",
+            data=conversation_text,
+            file_name="jarvis_conversation.txt",
+            mime="text/plain",
+            use_container_width=True,
+        )
+
+    tool_d, tool_e = st.columns([1,1], gap="small")
+    with tool_d:
+        if st.button("CLEAR CHAT", use_container_width=True):
+            st.session_state.chat, st.session_state.live_search_enabled = create_jarvis_chat(st.session_state.client)
+            st.session_state.history = [{
+                "role": "assistant",
+                "text": "Good day, Sir. J.A.R.V.I.S. is online. All primary systems are ready.",
+            }]
+            st.session_state.sent_files = set()
+            st.session_state.pop("pending_audio_b64", None)
+            add_log("Conversation history cleared by operator.")
+            st.rerun()
+    with tool_e:
+        if st.button("CLEAR SESSION", use_container_width=True):
+            for key in ("client","chat","history","sent_files","system_log","last_audio_hash","pending_audio_b64"):
+                st.session_state.pop(key, None)
+            st.rerun()
+
+    st.caption("J.A.R.V.I.S. // PERSONAL AI SYSTEM // SESSION-BASED MEMORY")
+
 with right:
     st.markdown('<div class="panel-title">CHAT WITH J.A.R.V.I.S.</div>', unsafe_allow_html=True)
     with st.container(height=500, border=True):
@@ -643,57 +695,6 @@ if prompt or chat_files or voice_ready:
         add_log(f"AI request failed — {safe_detail}")
     st.rerun()
 
-# FOOTER + ESSENTIAL AI TOOLS
-st.markdown('<div class="panel-title" style="margin-top:12px">OPERATOR TOOLS</div>', unsafe_allow_html=True)
-tool_a, tool_b, tool_c = st.columns([1,1,1], gap="small")
-with tool_a:
-    if st.button("NEW CHAT", use_container_width=True):
-        st.session_state.chat, st.session_state.live_search_enabled = create_jarvis_chat(st.session_state.client)
-        st.session_state.history = [{
-            "role": "assistant",
-            "text": "Good day, Sir. J.A.R.V.I.S. is ready for a new conversation. How may I assist?",
-        }]
-        st.session_state.sent_files = set()
-        st.session_state.pop("pending_audio_b64", None)
-        add_log("New conversation started.")
-        st.rerun()
-with tool_b:
-    st.session_state.speak_replies = st.toggle("Speak replies", value=st.session_state.speak_replies)
-    if st.button("STOP AUDIO", use_container_width=True):
-        st.session_state.pop("pending_audio_b64", None)
-        add_log("Audio stop requested by operator.")
-        st.rerun()
-with tool_c:
-    conversation_text = "\n\n".join(
-        f"{item['role'].upper()}: {item['text']}" for item in st.session_state.history
-    )
-    st.download_button(
-        "EXPORT CHAT",
-        data=conversation_text,
-        file_name="jarvis_conversation.txt",
-        mime="text/plain",
-        use_container_width=True,
-    )
-
-tool_d, tool_e = st.columns([1,1], gap="small")
-with tool_d:
-    if st.button("CLEAR CHAT", use_container_width=True):
-        st.session_state.chat, st.session_state.live_search_enabled = create_jarvis_chat(st.session_state.client)
-        st.session_state.history = [{
-            "role": "assistant",
-            "text": "Good day, Sir. J.A.R.V.I.S. is online. All primary systems are ready.",
-        }]
-        st.session_state.sent_files = set()
-        st.session_state.pop("pending_audio_b64", None)
-        add_log("Conversation history cleared by operator.")
-        st.rerun()
-with tool_e:
-    if st.button("CLEAR SESSION", use_container_width=True):
-        for key in ("client","chat","history","sent_files","system_log","last_audio_hash","pending_audio_b64"):
-            st.session_state.pop(key, None)
-        st.rerun()
-
-st.caption("J.A.R.V.I.S. // PERSONAL AI SYSTEM // SESSION-BASED MEMORY")
 
 with st.sidebar:
     st.markdown("### SYSTEM SETTINGS")
