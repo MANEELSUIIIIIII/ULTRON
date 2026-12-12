@@ -453,6 +453,29 @@ div[data-testid="stFileUploader"]{background:#172c43!important;border:1px dashed
 section[data-testid="stSidebar"]{background:#101d30!important;border-right:1px solid #304a66!important}
 section[data-testid="stSidebar"] *{color:#dceafa}
 div[data-testid="stVerticalBlock"]{gap:.7rem}
+/* Large three-line sidebar toggle */
+button[data-testid="stSidebarCollapsedControl"],
+button[data-testid="stSidebarCollapseButton"],
+button[data-testid="stSidebarExpandButton"]{
+  width:64px!important;height:64px!important;min-width:64px!important;
+  border-radius:14px!important;background:#173650!important;
+  border:2px solid #67cbd8!important;box-shadow:0 0 18px #43b8d455!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+}
+button[data-testid="stSidebarCollapsedControl"] svg,
+button[data-testid="stSidebarCollapseButton"] svg,
+button[data-testid="stSidebarExpandButton"] svg{display:none!important}
+button[data-testid="stSidebarCollapsedControl"]::before,
+button[data-testid="stSidebarCollapseButton"]::before,
+button[data-testid="stSidebarExpandButton"]::before{
+  content:"☰"!important;color:#e9fbff!important;font-size:42px!important;
+  font-weight:900!important;line-height:1!important;
+}
+button[data-testid="stSidebarCollapsedControl"]:hover,
+button[data-testid="stSidebarCollapseButton"]:hover,
+button[data-testid="stSidebarExpandButton"]:hover{
+  background:#24516d!important;transform:scale(1.04);
+}
 @media(max-width:900px){.block-container{padding:.6rem!important}.topbar{padding:10px!important}.brand{font-size:15px!important}.center-stage{min-height:390px}}
 </style>
 """, unsafe_allow_html=True)
