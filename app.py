@@ -367,6 +367,15 @@ with right:
         for item in st.session_state.history[-12:]:
             with st.chat_message(item["role"]):
                 st.write(item["text"])
+                if item.get("image_bytes"):
+                    st.image(item["image_bytes"], caption="Created by J.A.R.V.I.S.", use_container_width=True)
+                    st.download_button(
+                        "DOWNLOAD IMAGE",
+                        data=item["image_bytes"],
+                        file_name="jarvis_generated_image.png",
+                        mime="image/png",
+                        key=f"download_image_{len(st.session_state.history)}_{hashlib.sha256(item['image_bytes']).hexdigest()[:10]}",
+                    )
     st.markdown('<div class="panel" style="margin-top:12px"><div class="panel-title">COMMUNICATIONS</div>', unsafe_allow_html=True)
     logs = st.session_state.get("system_log", []) or [(now.strftime("%H:%M:%S"), "J.A.R.V.I.S. interface initialised.")]
     noisy_events = {"Incoming operator command.", "Response delivered.", "Voice synthesis prepared."}
@@ -409,33 +418,56 @@ if prompt or chat_files or voice_ready:
         request_parts.extend([types.Part.from_bytes(data=chat_audio.getvalue(), mime_type=chat_audio.type or "audio/wav"), "Transcribe and respond to the user's spoken request."])
     st.session_state.history.append({"role":"user","text":user_label})
     try:
-        with st.spinner("J.A.R.V.I.S. is processing your request..."):
-            response = st.session_state.chat.send_message(request_parts)
-            reply = response.text or "I have received your request, Sir, but I do not have a text response to provide."
-            # Attach links returned by Google's live-search grounding metadata.
-            try:
-                candidates = getattr(response, "candidates", None) or []
-                metadata = getattr(candidates[0], "grounding_metadata", None) if candidates else None
-                chunks = getattr(metadata, "grounding_chunks", None) or []
-                source_lines = []
-                seen_urls = set()
-                for chunk in chunks:
-                    web_source = getattr(chunk, "web", None)
-                    url = getattr(web_source, "uri", None) if web_source else None
-                    title = getattr(web_source, "title", None) if web_source else None
-                    if url and url not in seen_urls:
-                        seen_urls.add(url)
-                        source_lines.append(f"- [{title or url}]({url})")
-                if source_lines:
-                    reply += "\\n\\n**Sources**\\n" + "\\n".join(source_lines[:8])
-            except Exception:
-                pass
-        st.session_state.history.append({"role":"assistant","text":reply})
-        if st.session_state.speak_replies:
-            try:
-                st.session_state.pending_audio_b64 = make_speech_audio(reply)
-            except Exception:
-                add_log("Voice synthesis unavailable; text response remains ready.")
+        image_request = bool(prompt and re.search(
+            r"\\b(create|generate|make|draw|design)\\b.*\\b(image|picture|illustration|wallpaper|poster|artwork)\\b",
+            prompt,
+            re.IGNORECASE,
+        ))
+        if image_request:
+            with st.spinner("J.A.R.V.I.S. is creating your image..."):
+                image_response = st.session_state.client.models.generate_images(
+                    model="imagen-3.0-generate-002",
+                    prompt=prompt,
+                    config=types.GenerateImagesConfig(number_of_images=1),
+                )
+                generated_images = getattr(image_response, "generated_images", None) or []
+                if not generated_images:
+                    raise RuntimeError("The image service returned no image. Please try a different prompt.")
+                image_bytes = generated_images[0].image.image_bytes
+            st.session_state.history.append({
+                "role": "assistant",
+                "text": "Certainly, Sir. Your image has been created.",
+                "image_bytes": image_bytes,
+            })
+            add_log("Image generated successfully.")
+        else:
+            with st.spinner("J.A.R.V.I.S. is processing your request..."):
+                response = st.session_state.chat.send_message(request_parts)
+                reply = response.text or "I have received your request, Sir, but I do not have a text response to provide."
+                # Attach links returned by Google's live-search grounding metadata.
+                try:
+                    candidates = getattr(response, "candidates", None) or []
+                    metadata = getattr(candidates[0], "grounding_metadata", None) if candidates else None
+                    chunks = getattr(metadata, "grounding_chunks", None) or []
+                    source_lines = []
+                    seen_urls = set()
+                    for chunk in chunks:
+                        web_source = getattr(chunk, "web", None)
+                        url = getattr(web_source, "uri", None) if web_source else None
+                        title = getattr(web_source, "title", None) if web_source else None
+                        if url and url not in seen_urls:
+                            seen_urls.add(url)
+                            source_lines.append(f"- [{title or url}]({url})")
+                    if source_lines:
+                        reply += "\\n\\n**Sources**\\n" + "\\n".join(source_lines[:8])
+                except Exception:
+                    pass
+            st.session_state.history.append({"role":"assistant","text":reply})
+            if st.session_state.speak_replies:
+                try:
+                    st.session_state.pending_audio_b64 = make_speech_audio(reply)
+                except Exception:
+                    add_log("Voice synthesis unavailable; text response remains ready.")
     except Exception as first_error:
         # If the model rejects Google Search grounding at request time, retry once
         # with a standard Gemini chat so ordinary assistant requests still work.
