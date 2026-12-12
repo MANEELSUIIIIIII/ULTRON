@@ -754,13 +754,12 @@ else:
 
 with st.sidebar:
     st.markdown("### SYSTEM SETTINGS")
-    st.write(f"Operator: {st.session_state.auth_user}")
+    st.markdown(f'<div style="font-size:22px;font-weight:800;color:#ffffff;margin:8px 0 12px;">👤 {st.session_state.auth_user}</div>', unsafe_allow_html=True)
     st.write(f"AI model: {MODEL}")
     if st.button("LOG OUT", use_container_width=True):
         for key in list(st.session_state.keys()):
             del st.session_state[key]
         st.rerun()
-    st.caption("API credentials are read from Streamlit Secrets and are not displayed here.")
 
     # Main workspace navigation.
     st.divider()
