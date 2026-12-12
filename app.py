@@ -528,12 +528,17 @@ if st.session_state.get("active_page") == "planner":
     .planner-hero h1 {font:700 clamp(24px,3vw,36px) Orbitron,sans-serif;color:#fff;margin:0;}
     .planner-hero p {font:500 13px Rajdhani,sans-serif;color:#c8aeb4;letter-spacing:1.5px;margin:8px 0 0;}
     .planner-panel {padding:16px;border:1px solid #642b36;border-radius:10px;background:linear-gradient(145deg,#160c10,#0c090b);min-height:460px;}
+    div[data-testid="column"] button[kind="primary"] {min-height:64px;font-size:18px!important;font-weight:800!important;border:1px solid #e36b80!important;background:linear-gradient(135deg,#9e263f,#5c1428)!important;color:#fff!important;box-shadow:0 5px 18px #0008;}
     </style>
-    <div class="planner-hero"><h1>MY PLANNER</h1><p>WEEKLY TIMETABLE · TASKS · DAILY ORGANISATION</p></div>
     """, unsafe_allow_html=True)
-    if st.button("← BACK TO J.A.R.V.I.S.", key="planner_back_home"):
-        st.session_state.active_page = "home"
-        st.rerun()
+    back_col, title_col = st.columns([1, 4], gap="medium")
+    with back_col:
+        st.write("")
+        if st.button("← BACK HOME", key="planner_back_home", type="primary", use_container_width=True):
+            st.session_state.active_page = "home"
+            st.rerun()
+    with title_col:
+        st.markdown('<div class="planner-hero"><h1>MY PLANNER</h1><p>WEEKLY TIMETABLE · TASKS · DAILY ORGANISATION</p></div>', unsafe_allow_html=True)
 
     st.session_state.setdefault("planner_schedule", [])
     st.session_state.setdefault("planner_tasks", [])
