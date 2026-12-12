@@ -79,7 +79,17 @@ div[data-testid="stVerticalBlock"]{gap:.55rem;}
 .stChatMessage{background:#170b0f!important;border:1px solid #51202a!important;border-radius:5px!important;}
 .stChatInput textarea{background:#10090c!important;color:#fff!important;border:1px solid #84313e!important;}
 div[data-testid="stChatInput"]{border:1px solid #a33b4b!important;border-radius:8px!important;box-shadow:0 0 18px #ff334722!important;}
-div[data-testid="stChatInput"] textarea{font:500 15px Rajdhani,sans-serif!important;}
+div[data-testid="stChatInput"] textarea{font:500 15px Rajdhani,sans-serif!important;padding-right:96px!important;}
+/* Dock only the audio-recorder component inside the bottom chat bar. */
+div[data-testid="stCustomComponentV1"]:has(iframe[title*="audio_recorder"]) {
+  position:fixed!important;right:4.35rem!important;bottom:1.02rem!important;
+  width:46px!important;height:46px!important;min-width:46px!important;
+  z-index:100005!important;background:transparent!important;
+  margin:0!important;padding:0!important;overflow:visible!important;
+}
+div[data-testid="stCustomComponentV1"]:has(iframe[title*="audio_recorder"]) iframe {
+  width:46px!important;height:46px!important;border:0!important;
+}
 div[data-testid="stAudioInput"]{background:#10090c;border:1px solid #84313e;border-radius:5px;padding:8px;}
 .stButton button,.stDownloadButton button{background:#10090c;color:#ff6874;border:1px solid #963746;border-radius:3px;font:600 10px Orbitron,sans-serif;letter-spacing:1px;}
 .stButton button:hover{background:#54131e;color:white;border-color:#ff5260;}
@@ -744,11 +754,15 @@ else:
                             key=f"download_image_{len(st.session_state.history)}_{hashlib.sha256(item['image_bytes']).hexdigest()[:10]}",
                         )
 
-    # Dedicated voice button: records after one click and stops after 1.7s of silence.
-    st.markdown(
-        '<div class="command-hint" style="margin:5px 0 2px">🎙️ VOICE COMMAND — tap the mic, speak naturally, then pause to send</div>',
-        unsafe_allow_html=True,
+    # The auto-stop recorder is visually docked inside the bottom command bar.
+    chat_value = st.chat_input(
+        "Ask J.A.R.V.I.S. anything…  + for files",
+        key="jarvis_unified_input",
+        accept_file="multiple",
+        file_type=["pdf","png","jpg","jpeg","webp","txt","md","py","csv"],
     )
+    prompt = chat_value.text if chat_value else None
+
     voice_audio_bytes = audio_recorder(
         text="",
         recording_color="#ff5260",
@@ -761,15 +775,6 @@ else:
     )
     voice_hash = hashlib.sha256(voice_audio_bytes).hexdigest() if voice_audio_bytes else None
     voice_ready = bool(voice_hash and voice_hash != st.session_state.get("last_audio_hash"))
-
-    # Keep the text/file command bar pinned at the bottom; voice uses the auto-stop mic above.
-    chat_value = st.chat_input(
-        "Ask J.A.R.V.I.S. anything…  + for files",
-        key="jarvis_unified_input",
-        accept_file="multiple",
-        file_type=["pdf","png","jpg","jpeg","webp","txt","md","py","csv"],
-    )
-    prompt = chat_value.text if chat_value else None
     chat_files = chat_value.files if chat_value else []
 
     # COMMAND PROCESSING
