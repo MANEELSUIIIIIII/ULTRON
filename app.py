@@ -352,32 +352,8 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# THREE-PANEL HUD
-left, centre, right = st.columns([1.0, 2.15, 1.55], gap="small")
-with left:
-    search_label = "ENABLED" if st.session_state.get("live_search_enabled") else "UNAVAILABLE"
-    search_class = "ok" if st.session_state.get("live_search_enabled") else ""
-    panel("SYSTEMS // LIVE",
-          '<div class="metric"><span>AI CORE</span><b class="ok">ONLINE</b></div>'
-          '<div class="metric"><span>VOICE</span><b>READY</b></div>'
-          '<div class="metric"><span>VISION</span><b>STANDBY</b></div>'
-          '<div class="metric"><span>MEMORY</span><b>SESSION</b></div>'
-          f'<div class="metric"><span>WEB SEARCH</span><b class="{search_class}">{search_label}</b></div>'
-          '<div class="metric"><span>ENGINE</span><b>GEMINI</b></div>')
-    elapsed = int(time.time() - st.session_state.started_at)
-    panel("STATUS",
-          f'<div class="metric"><span>UPTIME</span><b class="ok">{elapsed}s</b></div>'
-          f'<div class="metric"><span>MESSAGES</span><b>{len(st.session_state.history)}</b></div>'
-          f'<div class="metric"><span>OPERATOR</span><b>{st.session_state.auth_user}</b></div>'
-          '<div class="metric"><span>PLATFORM</span><b>STREAMLIT</b></div>')
-    panel("TASKS // ROUTINES", '<div class="metric"><span>BACKGROUND TASKS</span><b>0 ACTIVE</b></div><div class="command-hint">No scheduled routines configured.</div>')
-    st.markdown('<div class="panel-title" style="margin-top:8px">VOICE CONTROL</div>', unsafe_allow_html=True)
-    st.session_state.speak_replies = st.toggle("Speak replies", value=st.session_state.speak_replies)
-    if st.button("INTERRUPT / STOP AUDIO", use_container_width=True):
-        st.session_state.pop("last_audio_hash", None)
-        add_log("Voice playback interrupted by operator.")
-        st.rerun()
-
+# MAIN WORKSPACE — LEFT HUD COLUMN REMOVED
+centre, right = st.columns([1.25, 1.0], gap="medium")
 with centre:
     face = face_data_uri()
     render_neural_core(face, st.session_state.get("pending_audio_b64"))
@@ -495,10 +471,27 @@ if prompt or chat_files or voice_ready:
         add_log(f"AI request failed — {safe_detail}")
     st.rerun()
 
-# FOOTER + CONVERSATION TOOLS
+# FOOTER + ESSENTIAL AI TOOLS
 st.markdown('<div class="panel-title" style="margin-top:12px">OPERATOR TOOLS</div>', unsafe_allow_html=True)
 tool_a, tool_b, tool_c = st.columns([1,1,1], gap="small")
 with tool_a:
+    if st.button("NEW CHAT", use_container_width=True):
+        st.session_state.chat, st.session_state.live_search_enabled = create_jarvis_chat(st.session_state.client)
+        st.session_state.history = [{
+            "role": "assistant",
+            "text": "Good day, Sir. J.A.R.V.I.S. is ready for a new conversation. How may I assist?",
+        }]
+        st.session_state.sent_files = set()
+        st.session_state.pop("pending_audio_b64", None)
+        add_log("New conversation started.")
+        st.rerun()
+with tool_b:
+    st.session_state.speak_replies = st.toggle("Speak replies", value=st.session_state.speak_replies)
+    if st.button("STOP AUDIO", use_container_width=True):
+        st.session_state.pop("pending_audio_b64", None)
+        add_log("Audio stop requested by operator.")
+        st.rerun()
+with tool_c:
     conversation_text = "\n\n".join(
         f"{item['role'].upper()}: {item['text']}" for item in st.session_state.history
     )
@@ -509,18 +502,20 @@ with tool_a:
         mime="text/plain",
         use_container_width=True,
     )
-with tool_b:
+
+tool_d, tool_e = st.columns([1,1], gap="small")
+with tool_d:
     if st.button("CLEAR CHAT", use_container_width=True):
         st.session_state.chat, st.session_state.live_search_enabled = create_jarvis_chat(st.session_state.client)
         st.session_state.history = [{
             "role": "assistant",
-            "text": "Good day, sir. J.A.R.V.I.S. is online. All primary systems are ready.",
+            "text": "Good day, Sir. J.A.R.V.I.S. is online. All primary systems are ready.",
         }]
         st.session_state.sent_files = set()
         st.session_state.pop("pending_audio_b64", None)
         add_log("Conversation history cleared by operator.")
         st.rerun()
-with tool_c:
+with tool_e:
     if st.button("CLEAR SESSION", use_container_width=True):
         for key in ("client","chat","history","sent_files","system_log","last_audio_hash","pending_audio_b64"):
             st.session_state.pop(key, None)
