@@ -241,12 +241,12 @@ def render_neural_core(face_uri, audio_b64=None):
     wave = "".join("<i></i>" for _ in range(48))
     html = """<!doctype html><html><head><meta charset="utf-8"><style>
       *{box-sizing:border-box} html,body{margin:0;background:transparent;color:#fff;font-family:Arial,sans-serif}
-      .core{height:570px;width:100%;position:relative;overflow:hidden;border:1px solid #c1e4ef;border-radius:22px;
-        background:radial-gradient(ellipse at 50% 42%,#ffffff 0%,#e9faff 48%,#e9eaff 100%);
+      .core{height:570px;width:100%;position:relative;overflow:hidden;border:1px solid #416985;border-radius:22px;
+        background:radial-gradient(ellipse at 50% 42%,#274b67 0%,#192f49 48%,#182039 100%);
         display:flex;flex-direction:column;align-items:center;justify-content:center;
         box-shadow:inset 0 0 70px #6ed5e51c,0 12px 30px #578db51c}
       .label{position:absolute;top:17px;left:20px;color:#398aa4;font:600 11px monospace;letter-spacing:3px}
-      .rings{position:absolute;width:min(72vw,440px);height:min(72vw,440px);border:1px solid #54bfd044;border-radius:50%;
+      .rings{position:absolute;width:min(72vw,440px);height:min(72vw,440px);border:1px solid #53c1ce55;border-radius:50%;
         box-shadow:0 0 36px #5bc9dc22,inset 0 0 36px #7cb9ee18;animation:spin 28s linear infinite}
       .rings:before,.rings:after{content:"";position:absolute;inset:20px;border:1px solid #8c9fe044;border-radius:50%}
       .rings:after{inset:42px;border-style:dashed;animation:spin 18s linear infinite reverse}
@@ -359,29 +359,29 @@ if "auth_user" not in st.session_state:
 # Authenticated workspace theme: bright, welcoming, and futuristic.
 st.markdown("""
 <style>
-.stApp{background:radial-gradient(ellipse at 48% 5%,#e9f8ff 0%,#f4f8ff 42%,#eef2ff 100%)!important;color:#20334b!important}
+.stApp{background:radial-gradient(ellipse at 48% 5%,#203b59 0%,#111d32 48%,#0b1222 100%)!important;color:#e5f0ff!important}
 .block-container{max-width:1500px!important;padding:1rem 1.5rem 2rem!important}
-.topbar{background:rgba(255,255,255,.78);border:1px solid #d8e9f7;border-radius:18px;padding:15px 20px!important;margin-bottom:18px!important;box-shadow:0 8px 28px #6b9fc51a}
-.brand{color:#173b61!important;text-shadow:none!important}
-.brand small{color:#159bb6!important}
-.live-pill{background:#e5fbf5;border:1px solid #a9e9d9!important;color:#168b78!important;box-shadow:none!important}
-.clock{color:#24425e!important}.clock small{color:#4f8ba5!important}
-.panel,.stContainer{background:rgba(255,255,255,.84)!important;border:1px solid #d7e7f3!important;border-radius:18px!important;box-shadow:0 10px 30px #477ca012!important;color:#29435c!important}
-.panel-title{color:#168eaa!important;border-color:#d5e9f3!important}
-.center-stage{border:1px solid #c4e4f2!important;border-radius:24px!important;background:linear-gradient(145deg,#f7fdff,#e7f5ff 52%,#f2efff)!important;box-shadow:inset 0 0 55px #8ed6ee25,0 12px 35px #477ca018!important}
-.center-kicker{color:#368ba7!important}.core-name{color:#244e72!important;text-shadow:none!important}
-.core-state{color:#168eaa!important}
-.logline{color:#36536c!important;border-color:#e3eef5!important}.logtime{color:#1b9cb2!important}
+.topbar{background:rgba(20,39,62,.88);border:1px solid #355777;border-radius:18px;padding:15px 20px!important;margin-bottom:18px!important;box-shadow:0 8px 28px #6b9fc51a}
+.brand{color:#eaf4ff!important;text-shadow:none!important}
+.brand small{color:#67c9d5!important}
+.live-pill{background:#153d43;border:1px solid #347d83!important;color:#8ce4d6!important;box-shadow:none!important}
+.clock{color:#e4efff!important}.clock small{color:#80a9c8!important}
+.panel,.stContainer{background:rgba(20,35,56,.92)!important;border:1px solid #304d6c!important;border-radius:18px!important;box-shadow:0 10px 30px #477ca012!important;color:#dceafa!important}
+.panel-title{color:#71cbd6!important;border-color:#36556e!important}
+.center-stage{border:1px solid #365d7c!important;border-radius:24px!important;background:linear-gradient(145deg,#1c3854,#142942 52%,#202746)!important;box-shadow:inset 0 0 55px #52b8d21c,0 12px 35px #0005!important}
+.center-kicker{color:#75b7ce!important}.core-name{color:#e4f3ff!important;text-shadow:none!important}
+.core-state{color:#71cbd6!important}
+.logline{color:#c8d9eb!important;border-color:#2a435c!important}.logtime{color:#73cbd8!important}
 .command-hint{color:#65829a!important}
-.stChatMessage{background:#fff!important;border:1px solid #d9eaf4!important;border-radius:16px!important;box-shadow:0 4px 16px #5489a00c!important;color:#29435c!important}
-div[data-testid="stChatInput"]{background:#fff!important;border:1px solid #b9dce9!important;border-radius:18px!important;box-shadow:0 8px 26px #4a9bb51c!important}
-div[data-testid="stChatInput"] textarea,.stChatInput textarea{background:#fff!important;color:#203b55!important}
-div[data-testid="stAudioInput"]{background:#f6fcff!important;border:1px solid #c4e4f2!important;border-radius:12px!important}
-.stButton button,.stDownloadButton button{background:linear-gradient(110deg,#e5f8ff,#f0edff)!important;color:#23617d!important;border:1px solid #b9dce9!important;border-radius:11px!important;letter-spacing:.7px!important;box-shadow:0 4px 12px #5597b00c!important}
-.stButton button:hover,.stDownloadButton button:hover{background:linear-gradient(110deg,#c9f3f5,#e4ddff)!important;color:#174d70!important;border-color:#73c9d5!important}
-div[data-testid="stFileUploader"]{background:#f8fcff!important;border:1px dashed #9acddd!important;border-radius:13px!important}
-section[data-testid="stSidebar"]{background:#f4faff!important;border-right:1px solid #d5e8f4!important}
-section[data-testid="stSidebar"] *{color:#29435c}
+.stChatMessage{background:#1a2c43!important;border:1px solid #35516d!important;border-radius:16px!important;box-shadow:0 4px 16px #0002!important;color:#dceafa!important}
+div[data-testid="stChatInput"]{background:#1a2c43!important;border:1px solid #4c7891!important;border-radius:18px!important;box-shadow:0 8px 26px #4a9bb51c!important}
+div[data-testid="stChatInput"] textarea,.stChatInput textarea{background:#1a2c43!important;color:#203b55!important}
+div[data-testid="stAudioInput"]{background:#172d43!important;border:1px solid #365d7c!important;border-radius:12px!important}
+.stButton button,.stDownloadButton button{background:linear-gradient(110deg,#244c68,#344367)!important;color:#e3f5ff!important;border:1px solid #4c7891!important;border-radius:11px!important;letter-spacing:.7px!important;box-shadow:0 4px 12px #5597b00c!important}
+.stButton button:hover,.stDownloadButton button:hover{background:linear-gradient(110deg,#30677a,#4b5480)!important;color:#ffffff!important;border-color:#79cbd4!important}
+div[data-testid="stFileUploader"]{background:#172c43!important;border:1px dashed #4d8797!important;border-radius:13px!important}
+section[data-testid="stSidebar"]{background:#101d30!important;border-right:1px solid #304a66!important}
+section[data-testid="stSidebar"] *{color:#dceafa}
 div[data-testid="stVerticalBlock"]{gap:.7rem}
 @media(max-width:900px){.block-container{padding:.6rem!important}.topbar{padding:10px!important}.brand{font-size:15px!important}.center-stage{min-height:390px}}
 </style>
