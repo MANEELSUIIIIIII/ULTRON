@@ -495,8 +495,41 @@ div[data-testid="stMetricValue"]{color:#e6f4ff!important;font-family:Orbitron,sa
 div[data-testid="stTextInput"] input{background:#172d43!important;color:#e5f0ff!important;border:1px solid #365d7c!important;border-radius:10px!important}
 .command-hint{color:#65829a!important}
 .stChatMessage{background:#1a2c43!important;border:1px solid #35516d!important;border-radius:16px!important;box-shadow:0 4px 16px #0002!important;color:#dceafa!important}
-div[data-testid="stChatInput"]{background:#1a2c43!important;border:1px solid #4c7891!important;border-radius:18px!important;box-shadow:0 8px 26px #4a9bb51c!important}
-div[data-testid="stChatInput"] textarea,.stChatInput textarea{background:#1a2c43!important;color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;caret-color:#ffffff!important} div[data-testid="stChatInput"] textarea::placeholder,.stChatInput textarea::placeholder{color:#a9bfd2!important;-webkit-text-fill-color:#a9bfd2!important;opacity:1!important}
+/* Advanced unified AI command bar */
+div[data-testid="stChatInput"]{
+  background:linear-gradient(135deg,rgba(24,55,82,.98),rgba(13,34,55,.99))!important;
+  border:1px solid #5a9fbd!important;border-radius:22px!important;
+  box-shadow:0 12px 34px rgba(0,0,0,.25),0 0 24px rgba(70,180,220,.12)!important;
+  padding:5px!important;transition:border-color .2s ease,box-shadow .2s ease!important;
+}
+div[data-testid="stChatInput"]:focus-within{
+  border-color:#69d8f2!important;
+  box-shadow:0 0 0 2px rgba(76,196,231,.16),0 12px 34px rgba(0,0,0,.3)!important;
+}
+div[data-testid="stChatInput"] textarea,.stChatInput textarea{
+  background:transparent!important;color:#ffffff!important;
+  -webkit-text-fill-color:#ffffff!important;caret-color:#75ddff!important;
+  font-size:16px!important;line-height:1.5!important;padding:13px 12px!important;
+}
+div[data-testid="stChatInput"] textarea::placeholder,.stChatInput textarea::placeholder{
+  color:#b7d0e2!important;-webkit-text-fill-color:#b7d0e2!important;opacity:1!important;
+}
+div[data-testid="stChatInput"] button{
+  border-radius:14px!important;min-width:42px!important;min-height:42px!important;
+  background:linear-gradient(145deg,#168fc4,#25b9dc)!important;
+  border:1px solid #75ddf6!important;color:#fff!important;
+  box-shadow:0 4px 16px rgba(22,163,210,.25)!important;
+}
+div[data-testid="stChatInput"] button:hover{filter:brightness(1.13)!important;transform:translateY(-1px)}
+div[data-testid="stChatInput"] button svg{
+  width:21px!important;height:21px!important;opacity:1!important;
+  color:#fff!important;stroke:#fff!important;
+}
+div[data-testid="stChatInput"] [data-testid*="stTooltipIcon"]{opacity:1!important}
+@media(max-width:600px){
+  div[data-testid="stChatInput"]{border-radius:17px!important;padding:3px!important}
+  div[data-testid="stChatInput"] textarea,.stChatInput textarea{font-size:15px!important;padding:10px 8px!important}
+}
 div[data-testid="stAudioInput"]{background:#172d43!important;border:1px solid #365d7c!important;border-radius:12px!important}
 .stButton button,.stDownloadButton button{background:linear-gradient(110deg,#244c68,#344367)!important;color:#e3f5ff!important;border:1px solid #4c7891!important;border-radius:11px!important;letter-spacing:.7px!important;box-shadow:0 4px 12px #5597b00c!important}
 .stButton button:hover,.stDownloadButton button:hover{background:linear-gradient(110deg,#30677a,#4b5480)!important;color:#ffffff!important;border-color:#79cbd4!important}
@@ -712,7 +745,7 @@ else:
 
     # Global Streamlit chat input stays fixed at the bottom of the app viewport.
     chat_value = st.chat_input(
-        "Search or ask J.A.R.V.I.S. anything...",
+        "Ask J.A.R.V.I.S. anything…  + for files • mic for voice",
         key="jarvis_unified_input",
         accept_file="multiple",
         file_type=["pdf","png","jpg","jpeg","webp","txt","md","py","csv"],
