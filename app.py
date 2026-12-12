@@ -669,6 +669,72 @@ with st.sidebar:
         st.rerun()
     st.caption("API credentials are read from Streamlit Secrets and are not displayed here.")
 
+    # PERSONAL PLANNER — timetable and tasks live in the left sidebar.
+    st.divider()
+    st.markdown("### MY PLANNER")
+    st.caption("TIMETABLE // TASKS // DAILY PLAN")
+    st.session_state.setdefault("planner_schedule", [])
+    st.session_state.setdefault("planner_tasks", [])
+    day_order = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+
+    with st.expander("📅 WEEKLY TIMETABLE", expanded=True):
+        with st.form("planner_schedule_form", clear_on_submit=True):
+            schedule_day = st.selectbox("DAY", day_order, key="planner_schedule_day")
+            schedule_time = st.time_input("START TIME", value=datetime.strptime("08:00", "%H:%M").time(), key="planner_schedule_time")
+            schedule_subject = st.text_input("SUBJECT / ACTIVITY", placeholder="e.g. Mathematics", key="planner_schedule_subject")
+            schedule_submit = st.form_submit_button("＋ ADD TO TIMETABLE", use_container_width=True)
+        if schedule_submit:
+            if schedule_subject.strip():
+                st.session_state.planner_schedule.append({
+                    "day": schedule_day,
+                    "time": schedule_time.strftime("%H:%M"),
+                    "subject": schedule_subject.strip(),
+                })
+                st.rerun()
+            else:
+                st.warning("Enter a subject or activity first.")
+        if st.session_state.planner_schedule:
+            for idx, entry in sorted(enumerate(st.session_state.planner_schedule), key=lambda item: (day_order.index(item[1]["day"]), item[1]["time"])):
+                schedule_cols = st.columns([4, 1])
+                schedule_cols[0].markdown(f"**{entry['day'][:3]} · {entry['time']}**  \\n{entry['subject']}")
+                if schedule_cols[1].button("✕", key=f"delete_schedule_{idx}", help="Remove this timetable entry"):
+                    st.session_state.planner_schedule.pop(idx)
+                    st.rerun()
+        else:
+            st.caption("Your timetable is empty. Add your first class or activity above.")
+
+    with st.expander("✅ TASKS & TO-DO", expanded=True):
+        with st.form("planner_task_form", clear_on_submit=True):
+            task_text = st.text_input("NEW TASK", placeholder="e.g. Finish science homework", key="planner_new_task")
+            task_due = st.date_input("DUE DATE", value=now.date() if "now" in globals() else datetime.now(ZoneInfo("Asia/Kolkata")).date(), key="planner_task_due")
+            task_submit = st.form_submit_button("＋ ADD TASK", use_container_width=True)
+        if task_submit:
+            if task_text.strip():
+                st.session_state.planner_tasks.append({
+                    "text": task_text.strip(),
+                    "due": task_due.isoformat(),
+                    "done": False,
+                })
+                st.rerun()
+            else:
+                st.warning("Type a task before adding it.")
+        if st.session_state.planner_tasks:
+            for idx, task in enumerate(st.session_state.planner_tasks):
+                task_cols = st.columns([4, 1])
+                checked = task_cols[0].checkbox(
+                    f"{task['text']} · {task['due']}",
+                    value=task["done"],
+                    key=f"planner_task_check_{idx}_{task['text'][:18]}",
+                )
+                st.session_state.planner_tasks[idx]["done"] = checked
+                if task_cols[1].button("✕", key=f"delete_task_{idx}", help="Delete this task"):
+                    st.session_state.planner_tasks.pop(idx)
+                    st.rerun()
+            completed = sum(1 for task in st.session_state.planner_tasks if task["done"])
+            st.caption(f"{completed} of {len(st.session_state.planner_tasks)} tasks completed")
+        else:
+            st.caption("No tasks yet. Add something you want to get done.")
+
     st.divider()
     st.markdown("### OPERATOR TOOLS")
     st.caption("CONTROL PANEL // OPERATOR ACCESS")
