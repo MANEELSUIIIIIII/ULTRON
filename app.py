@@ -316,7 +316,8 @@ if "auth_user" not in st.session_state:
             st.rerun()
         else:
             st.session_state.login_attempts = attempts + 1
-            st.error("Access denied. Check your credentials.")    st.stop()
+            st.error("Access denied. Check your credentials.")
+            st.stop()
 
 # CORE
 api_key = st.secrets.get("GEMINI_API_KEY")
