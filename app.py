@@ -453,27 +453,39 @@ div[data-testid="stFileUploader"]{background:#172c43!important;border:1px dashed
 section[data-testid="stSidebar"]{background:#101d30!important;border-right:1px solid #304a66!important}
 section[data-testid="stSidebar"] *{color:#dceafa}
 div[data-testid="stVerticalBlock"]{gap:.7rem}
-/* Large three-line sidebar toggle */
-button[data-testid="stSidebarCollapsedControl"],
-button[data-testid="stSidebarCollapseButton"],
-button[data-testid="stSidebarExpandButton"]{
-  width:64px!important;height:64px!important;min-width:64px!important;
-  border-radius:14px!important;background:#173650!important;
-  border:2px solid #67cbd8!important;box-shadow:0 0 18px #43b8d455!important;
+/* Large three-line sidebar toggle — cover Streamlit wrapper and button variants */
+[data-testid="stSidebarCollapsedControl"],
+[data-testid="stSidebarCollapseButton"],
+[data-testid="stSidebarExpandButton"]{
+  min-width:68px!important;min-height:68px!important;
+}
+[data-testid="stSidebarCollapsedControl"] button,
+[data-testid="stSidebarCollapseButton"] button,
+[data-testid="stSidebarExpandButton"] button,
+button[data-testid="stBaseButton-headerNoPadding"]{
+  width:68px!important;height:68px!important;min-width:68px!important;
+  padding:0!important;border-radius:15px!important;
+  background:#173650!important;border:2px solid #67cbd8!important;
+  box-shadow:0 0 18px #43b8d455!important;
   display:flex!important;align-items:center!important;justify-content:center!important;
+  position:relative!important;
 }
-button[data-testid="stSidebarCollapsedControl"] svg,
-button[data-testid="stSidebarCollapseButton"] svg,
-button[data-testid="stSidebarExpandButton"] svg{display:none!important}
-button[data-testid="stSidebarCollapsedControl"]::before,
-button[data-testid="stSidebarCollapseButton"]::before,
-button[data-testid="stSidebarExpandButton"]::before{
-  content:"☰"!important;color:#e9fbff!important;font-size:42px!important;
-  font-weight:900!important;line-height:1!important;
+[data-testid="stSidebarCollapsedControl"] button svg,
+[data-testid="stSidebarCollapseButton"] button svg,
+[data-testid="stSidebarExpandButton"] button svg,
+button[data-testid="stBaseButton-headerNoPadding"] svg{display:none!important}
+[data-testid="stSidebarCollapsedControl"] button::after,
+[data-testid="stSidebarCollapseButton"] button::after,
+[data-testid="stSidebarExpandButton"] button::after,
+button[data-testid="stBaseButton-headerNoPadding"]::after{
+  content:"☰"!important;color:#e9fbff!important;font-size:46px!important;
+  font-family:Arial,sans-serif!important;font-weight:900!important;
+  line-height:1!important;display:block!important;
 }
-button[data-testid="stSidebarCollapsedControl"]:hover,
-button[data-testid="stSidebarCollapseButton"]:hover,
-button[data-testid="stSidebarExpandButton"]:hover{
+[data-testid="stSidebarCollapsedControl"] button:hover,
+[data-testid="stSidebarCollapseButton"] button:hover,
+[data-testid="stSidebarExpandButton"] button:hover,
+button[data-testid="stBaseButton-headerNoPadding"]:hover{
   background:#24516d!important;transform:scale(1.04);
 }
 @media(max-width:900px){.block-container{padding:.6rem!important}.topbar{padding:10px!important}.brand{font-size:15px!important}.center-stage{min-height:390px}}
