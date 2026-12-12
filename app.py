@@ -453,40 +453,28 @@ div[data-testid="stFileUploader"]{background:#172c43!important;border:1px dashed
 section[data-testid="stSidebar"]{background:#101d30!important;border-right:1px solid #304a66!important}
 section[data-testid="stSidebar"] *{color:#dceafa}
 div[data-testid="stVerticalBlock"]{gap:.7rem}
-/* Large three-line sidebar toggle — cover Streamlit wrapper and button variants */
-[data-testid="stSidebarCollapsedControl"],
-[data-testid="stSidebarCollapseButton"],
-[data-testid="stSidebarExpandButton"]{
-  min-width:68px!important;min-height:68px!important;
-}
+/* Keep Streamlit's original two sidebar arrows; enlarge and brighten them */
 [data-testid="stSidebarCollapsedControl"] button,
 [data-testid="stSidebarCollapseButton"] button,
 [data-testid="stSidebarExpandButton"] button,
 button[data-testid="stBaseButton-headerNoPadding"]{
-  width:68px!important;height:68px!important;min-width:68px!important;
-  padding:0!important;border-radius:15px!important;
-  background:#173650!important;border:2px solid #67cbd8!important;
-  box-shadow:0 0 18px #43b8d455!important;
-  display:flex!important;align-items:center!important;justify-content:center!important;
-  position:relative!important;
+  width:54px!important;height:54px!important;min-width:54px!important;min-height:54px!important;
+  padding:0!important;background:transparent!important;border:0!important;
+  box-shadow:none!important;opacity:1!important;
 }
 [data-testid="stSidebarCollapsedControl"] button svg,
 [data-testid="stSidebarCollapseButton"] button svg,
 [data-testid="stSidebarExpandButton"] button svg,
-button[data-testid="stBaseButton-headerNoPadding"] svg{display:none!important}
-[data-testid="stSidebarCollapsedControl"] button::after,
-[data-testid="stSidebarCollapseButton"] button::after,
-[data-testid="stSidebarExpandButton"] button::after,
-button[data-testid="stBaseButton-headerNoPadding"]::after{
-  content:"☰"!important;color:#e9fbff!important;font-size:46px!important;
-  font-family:Arial,sans-serif!important;font-weight:900!important;
-  line-height:1!important;display:block!important;
+button[data-testid="stBaseButton-headerNoPadding"] svg{
+  display:block!important;width:32px!important;height:32px!important;
+  opacity:1!important;visibility:visible!important;
+  color:#ffffff!important;stroke:#ffffff!important;
 }
-[data-testid="stSidebarCollapsedControl"] button:hover,
-[data-testid="stSidebarCollapseButton"] button:hover,
-[data-testid="stSidebarExpandButton"] button:hover,
-button[data-testid="stBaseButton-headerNoPadding"]:hover{
-  background:#24516d!important;transform:scale(1.04);
+[data-testid="stSidebarCollapsedControl"] button svg *,
+[data-testid="stSidebarCollapseButton"] button svg *,
+[data-testid="stSidebarExpandButton"] button svg *,
+button[data-testid="stBaseButton-headerNoPadding"] svg *{
+  opacity:1!important;stroke-width:2.8!important;
 }
 @media(max-width:900px){.block-container{padding:.6rem!important}.topbar{padding:10px!important}.brand{font-size:15px!important}.center-stage{min-height:390px}}
 </style>
