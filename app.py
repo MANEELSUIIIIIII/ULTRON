@@ -7,6 +7,7 @@ import os
 import re
 import time
 from datetime import datetime
+from zoneinfo import ZoneInfo
 
 import streamlit as st
 from google import genai
@@ -177,7 +178,7 @@ def panel(title, body):
 
 def add_log(message):
     st.session_state.setdefault("system_log", [])
-    st.session_state.system_log.append((datetime.now().strftime("%H:%M:%S"), str(message)[:220]))
+    st.session_state.system_log.append((datetime.now(ZoneInfo("Asia/Kolkata")).strftime("%H:%M:%S"), str(message)[:220]))
     st.session_state.system_log = st.session_state.system_log[-30:]
 
 def file_to_part(upload):
@@ -343,7 +344,7 @@ if "client" not in st.session_state:
         st.stop()
 
 # TOP BAR
-now = datetime.now()
+now = datetime.now(ZoneInfo("Asia/Kolkata"))
 st.markdown(
     f'<div class="topbar"><div class="brand">J.A.R.V.I.S. <small>MARK VIII // PERSONAL AI SYSTEM</small></div>'
     f'<div class="live-pill"><span class="status-dot">●</span> &nbsp; J.A.R.V.I.S. ONLINE</div>'
