@@ -245,8 +245,11 @@ def render_neural_core(face_uri, audio_b64=None):
       <div class="rings"></div><div class="avatar-zone">FACE_HERE</div>
       <div class="name">J . A . R . V . I . S .</div><div class="state" id="state">SYSTEMS NOMINAL</div>
       <div class="wave">WAVE_HERE</div></div>AUDIO_HERE
+      <script type="importmap">
+        {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}
+      </script>
       <script type="module">
-        import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+        import * as THREE from 'three';
         import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
         import { MeshoptDecoder } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/meshopt_decoder.module.js';
         const stage=document.getElementById('robot-stage');
