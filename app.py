@@ -521,8 +521,6 @@ else:
 if st.session_state.get("active_page") == "planner":
     st.markdown("""
     <style>
-    section[data-testid="stSidebar"] {display:none;}
-    button[data-testid="collapsedControl"] {display:none;}
     .block-container {max-width:1500px!important;padding:1.2rem 2rem 3rem!important;}
     .planner-hero {padding:22px 26px;border:1px solid #84313e;border-radius:12px;background:linear-gradient(120deg,#210b12,#10090d 65%,#241018);margin-bottom:18px;}
     .planner-hero h1 {font:700 clamp(24px,3vw,36px) Orbitron,sans-serif;color:#fff;margin:0;}
