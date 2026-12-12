@@ -119,24 +119,8 @@ div[data-testid="stForm"] button:hover{filter:brightness(1.18);box-shadow:0 0 26
 st.markdown(f"<style>{CSS}</style>", unsafe_allow_html=True)
 
 def face_data_uri():
-    """Friendly 3D robot viewer using the lightweight CC0 GLB model."""
-    return """
-      <model-viewer
-        id="jarvis-3d-robot"
-        src="https://models.codelove.in/library/q-robot/robot.glb"
-        alt="Friendly blue JARVIS 3D robot"
-        camera-controls
-        auto-rotate
-        rotation-per-second="12deg"
-        interaction-prompt="none"
-        shadow-intensity="0.65"
-        exposure="1.15"
-        environment-image="neutral"
-        camera-orbit="0deg 75deg 4.5m"
-        field-of-view="32deg"
-        style="width:100%;height:100%;background:transparent;--poster-color:transparent;">
-      </model-viewer>
-    """
+    """Three.js stage for the friendly rigged GLB robot; Meshopt decoding is enabled."""
+    return '<div id="robot-stage"><canvas id="robot-canvas"></canvas><div id="robot-loading">WAKING UP YOUR ROBOT…</div></div>'
 def wave_html():
     return '<div class="wave">' + "".join("<i></i>" for _ in range(42)) + "</div>"
 
@@ -237,9 +221,10 @@ def render_neural_core(face_uri, audio_b64=None):
       .avatar-zone{height:420px;width:100%;display:flex;align-items:center;justify-content:center;position:relative;z-index:2}
       .avatar{display:block;width:min(76%,440px);height:410px;object-fit:contain;
         filter:drop-shadow(0 0 22px #42bddb55);animation:float 4s ease-in-out infinite,glow 3s ease-in-out infinite}
-      #jarvis-3d-robot{display:block;width:min(92%,500px);height:420px;margin:auto;
-        background:transparent;filter:drop-shadow(0 12px 22px #42bddb44);
-        animation:float 4.5s ease-in-out infinite}
+      #robot-stage{position:relative;width:min(100%,520px);height:420px;margin:auto;z-index:3}
+      #robot-canvas{display:block;width:100%;height:100%;outline:none}
+      #robot-loading{position:absolute;left:0;right:0;bottom:8px;text-align:center;
+        color:#9bd9eb;font:600 10px monospace;letter-spacing:2px;text-shadow:0 0 10px #42bddb66}
       .avatar-fallback{font-size:230px;color:#20aeca;text-shadow:0 0 45px #56cde0}
       /* The mouth is drawn inside the SVG face; no floating overlay is used. */
       .avatar{transform-origin:50% 50%}
@@ -260,7 +245,62 @@ def render_neural_core(face_uri, audio_b64=None):
       <div class="rings"></div><div class="avatar-zone">FACE_HERE</div>
       <div class="name">J . A . R . V . I . S .</div><div class="state" id="state">SYSTEMS NOMINAL</div>
       <div class="wave">WAVE_HERE</div></div>AUDIO_HERE
-      <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+      <script type="module">
+        import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+        import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
+        import { MeshoptDecoder } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/meshopt_decoder.module.js';
+        const stage=document.getElementById('robot-stage');
+        const canvas=document.getElementById('robot-canvas');
+        const loading=document.getElementById('robot-loading');
+        if(stage && canvas){
+          try{
+            const scene=new THREE.Scene();
+            const camera=new THREE.PerspectiveCamera(32,stage.clientWidth/Math.max(stage.clientHeight,1),0.1,100);
+            camera.position.set(0,1.0,7.2);
+            const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+            renderer.setSize(stage.clientWidth,stage.clientHeight,false);
+            renderer.outputColorSpace=THREE.SRGBColorSpace;
+            renderer.toneMapping=THREE.ACESFilmicToneMapping;
+            scene.add(new THREE.HemisphereLight(0xdff6ff,0x263c58,2.0));
+            const key=new THREE.DirectionalLight(0xffffff,2.6);key.position.set(3,5,6);scene.add(key);
+            const fill=new THREE.DirectionalLight(0x65c9ee,1.2);fill.position.set(-4,2,-3);scene.add(fill);
+            const loader=new GLTFLoader();
+            loader.setMeshoptDecoder(MeshoptDecoder);
+            loader.load('https://models.codelove.in/library/q-robot/robot.glb',(gltf)=>{
+              const robot=gltf.scene;
+              const box=new THREE.Box3().setFromObject(robot);
+              const center=box.getCenter(new THREE.Vector3());
+              const size=box.getSize(new THREE.Vector3());
+              robot.position.sub(center);
+              const maxDim=Math.max(size.x,size.y,size.z)||1;
+              robot.scale.setScalar(3.5/maxDim);
+              scene.add(robot);
+              loading.textContent='';
+              const clock=new THREE.Clock();
+              function render(){
+                requestAnimationFrame(render);
+                robot.rotation.y=Math.sin(clock.elapsedTime*0.35)*0.16;
+                robot.position.y=Math.sin(clock.elapsedTime*1.1)*0.035;
+                renderer.render(scene,camera);
+              }
+              render();
+            },(event)=>{
+              if(event.total)loading.textContent='LOADING ROBOT '+Math.round(event.loaded/event.total*100)+'%';
+            },(error)=>{
+              console.error('JARVIS robot model failed to load',error);
+              loading.textContent='ROBOT MODEL COULD NOT LOAD — CHECK CONNECTION';
+            });
+            new ResizeObserver(()=>{
+              const w=stage.clientWidth,h=stage.clientHeight;
+              if(w&&h){camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);}
+            }).observe(stage);
+          }catch(error){
+            console.error('JARVIS 3D setup failed',error);
+            loading.textContent='3D VIEWER UNAVAILABLE IN THIS BROWSER';
+          }
+        }
+      </script>
       <script>
         const a=document.getElementById('voice'),c=document.getElementById('core');
         const s=document.getElementById('state'),m=document.getElementById('mouth-opening');
