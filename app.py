@@ -1,5 +1,6 @@
 import base64
 import hashlib
+import json
 import hmac
 import io
 import mimetypes
@@ -8,6 +9,8 @@ import re
 import time
 from datetime import datetime
 from zoneinfo import ZoneInfo
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
 
 import streamlit as st
 from google import genai
@@ -202,6 +205,44 @@ def add_log(message):
     st.session_state.system_log.append((datetime.now(ZoneInfo("Asia/Kolkata")).strftime("%H:%M:%S"), str(message)[:220]))
     st.session_state.system_log = st.session_state.system_log[-30:]
 
+@st.cache_data(ttl=600, show_spinner=False)
+def get_live_weather(city):
+    """Fetch current conditions from the free Open-Meteo API."""
+    geo_url = "https://geocoding-api.open-meteo.com/v1/search?" + urlencode({"name": city, "count": 1, "language": "en", "format": "json"})
+    request = Request(geo_url, headers={"User-Agent": "JARVIS-Personal-Dashboard/1.0"})
+    with urlopen(request, timeout=6) as response:
+        places = json.loads(response.read().decode("utf-8")).get("results", [])
+    if not places:
+        return None
+    place = places[0]
+    weather_url = "https://api.open-meteo.com/v1/forecast?" + urlencode({
+        "latitude": place["latitude"], "longitude": place["longitude"],
+        "current": "temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m",
+        "timezone": "auto"
+    })
+    request = Request(weather_url, headers={"User-Agent": "JARVIS-Personal-Dashboard/1.0"})
+    with urlopen(request, timeout=6) as response:
+        current = json.loads(response.read().decode("utf-8")).get("current", {})
+    code = current.get("weather_code", -1)
+    conditions = {
+        0: "Clear sky", 1: "Mainly clear", 2: "Partly cloudy", 3: "Overcast",
+        45: "Fog", 48: "Rime fog", 51: "Light drizzle", 53: "Drizzle",
+        55: "Dense drizzle", 61: "Light rain", 63: "Rain", 65: "Heavy rain",
+        71: "Light snow", 73: "Snow", 75: "Heavy snow", 80: "Rain showers",
+        81: "Showers", 82: "Heavy showers", 95: "Thunderstorm",
+        96: "Thunderstorm with hail", 99: "Severe thunderstorm"
+    }
+    return {
+        "city": place.get("name", city),
+        "country": place.get("country", ""),
+        "temperature": current.get("temperature_2m"),
+        "feels_like": current.get("apparent_temperature"),
+        "humidity": current.get("relative_humidity_2m"),
+        "wind": current.get("wind_speed_10m"),
+        "condition": conditions.get(code, "Current conditions"),
+        "updated": current.get("time", "")
+    }
+
 def file_to_part(upload):
     data = upload.getvalue()
     mime = upload.type or mimetypes.guess_type(upload.name)[0] or "application/octet-stream"
@@ -372,6 +413,10 @@ st.markdown("""
 .center-kicker{color:#75b7ce!important}.core-name{color:#e4f3ff!important;text-shadow:none!important}
 .core-state{color:#71cbd6!important}
 .logline{color:#c8d9eb!important;border-color:#2a435c!important}.logtime{color:#73cbd8!important}
+div[data-testid="stMetric"]{background:rgba(20,35,56,.82);border:1px solid #304d6c;border-radius:14px;padding:12px 14px;min-height:92px}
+div[data-testid="stMetricLabel"]{color:#83b8cb!important;font-family:Rajdhani,sans-serif;font-weight:700;letter-spacing:1px}
+div[data-testid="stMetricValue"]{color:#e6f4ff!important;font-family:Orbitron,sans-serif;font-size:clamp(17px,2vw,25px)!important}
+div[data-testid="stTextInput"] input{background:#172d43!important;color:#e5f0ff!important;border:1px solid #365d7c!important;border-radius:10px!important}
 .command-hint{color:#65829a!important}
 .stChatMessage{background:#1a2c43!important;border:1px solid #35516d!important;border-radius:16px!important;box-shadow:0 4px 16px #0002!important;color:#dceafa!important}
 div[data-testid="stChatInput"]{background:#1a2c43!important;border:1px solid #4c7891!important;border-radius:18px!important;box-shadow:0 8px 26px #4a9bb51c!important}
@@ -416,6 +461,36 @@ st.markdown(
     f'<div class="clock">{now.strftime("%H:%M:%S")}<small>{now.strftime("%a // %d %b %Y").upper()}</small></div></div>',
     unsafe_allow_html=True,
 )
+
+# LIVE ESSENTIALS DASHBOARD
+weather_city = st.text_input("WEATHER LOCATION", value=st.session_state.get("weather_city", "Bengaluru"), key="weather_city_input", placeholder="Enter a city")
+st.session_state.weather_city = weather_city.strip() or "Bengaluru"
+weather = None
+weather_error = False
+try:
+    weather = get_live_weather(st.session_state.weather_city)
+except Exception:
+    weather_error = True
+
+uptime_seconds = max(0, int(time.time() - st.session_state.get("started_at", time.time())))
+uptime_label = f"{uptime_seconds // 3600:02d}:{(uptime_seconds % 3600) // 60:02d}:{uptime_seconds % 60:02d}"
+metric_cols = st.columns(5, gap="small")
+with metric_cols[0]:
+    st.metric("TEMPERATURE", f"{weather['temperature']:.1f} °C" if weather and weather.get("temperature") is not None else "—")
+with metric_cols[1]:
+    st.metric("CONDITIONS", weather["condition"] if weather else ("Unavailable" if weather_error else "No city found"))
+with metric_cols[2]:
+    st.metric("HUMIDITY", f"{weather['humidity']}%" if weather and weather.get("humidity") is not None else "—")
+with metric_cols[3]:
+    st.metric("WIND SPEED", f"{weather['wind']} km/h" if weather and weather.get("wind") is not None else "—")
+with metric_cols[4]:
+    st.metric("SYSTEM UPTIME", uptime_label)
+if weather:
+    st.caption(f"LIVE WEATHER // {weather['city']}, {weather['country']}  ·  Feels like {weather['feels_like']} °C  ·  Updated {weather['updated']} (local)")
+elif weather_error:
+    st.caption("LIVE WEATHER // Could not reach the weather service. Date and clock remain available above.")
+else:
+    st.caption("LIVE WEATHER // City not found. Try another city name.")
 
 # MAIN WORKSPACE — LEFT HUD COLUMN REMOVED
 centre, right = st.columns([1.25, 1.0], gap="medium")
