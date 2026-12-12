@@ -17,6 +17,7 @@ from google import genai
 from google.genai import types
 from gtts import gTTS
 import streamlit.components.v1 as components
+from audio_recorder_streamlit import audio_recorder
 
 st.set_page_config(page_title="J.A.R.V.I.S. | PERSONAL AI", page_icon="🤖", layout="wide", initial_sidebar_state="collapsed")
 
@@ -743,19 +744,33 @@ else:
                             key=f"download_image_{len(st.session_state.history)}_{hashlib.sha256(item['image_bytes']).hexdigest()[:10]}",
                         )
 
-    # Global Streamlit chat input stays fixed at the bottom of the app viewport.
+    # Dedicated voice button: records after one click and stops after 1.7s of silence.
+    st.markdown(
+        '<div class="command-hint" style="margin:5px 0 2px">🎙️ VOICE COMMAND — tap the mic, speak naturally, then pause to send</div>',
+        unsafe_allow_html=True,
+    )
+    voice_audio_bytes = audio_recorder(
+        text="",
+        recording_color="#ff5260",
+        neutral_color="#6aa3ff",
+        icon_name="microphone",
+        icon_size="2x",
+        pause_threshold=1.7,
+        energy_threshold=0.015,
+        sample_rate=16000,
+    )
+    voice_hash = hashlib.sha256(voice_audio_bytes).hexdigest() if voice_audio_bytes else None
+    voice_ready = bool(voice_hash and voice_hash != st.session_state.get("last_audio_hash"))
+
+    # Keep the text/file command bar pinned at the bottom; voice uses the auto-stop mic above.
     chat_value = st.chat_input(
-        "Ask J.A.R.V.I.S. anything…  + for files • mic for voice",
+        "Ask J.A.R.V.I.S. anything…  + for files",
         key="jarvis_unified_input",
         accept_file="multiple",
         file_type=["pdf","png","jpg","jpeg","webp","txt","md","py","csv"],
-        accept_audio=True,
-        audio_sample_rate=16000,
     )
     prompt = chat_value.text if chat_value else None
     chat_files = chat_value.files if chat_value else []
-    chat_audio = chat_value.audio if chat_value else None
-    voice_ready = bool(chat_audio)
 
     # COMMAND PROCESSING
     if prompt or chat_files or voice_ready:
@@ -770,7 +785,8 @@ else:
         if prompt:
             request_parts.append(prompt)
         if voice_ready:
-            request_parts.extend([types.Part.from_bytes(data=chat_audio.getvalue(), mime_type=chat_audio.type or "audio/wav"), "Transcribe and respond to the user's spoken request."])
+            request_parts.extend([types.Part.from_bytes(data=voice_audio_bytes, mime_type="audio/wav"), "Transcribe the user's recording and answer their spoken request directly."])
+            st.session_state.last_audio_hash = voice_hash
         st.session_state.history.append({"role":"user","text":user_label})
         try:
             image_request = bool(prompt and re.search(
