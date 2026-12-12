@@ -152,7 +152,7 @@ def face_data_uri():
       <path d="M275 80 L215 40 L200 165 L245 215 L285 170Z" fill="url(#plate)" stroke="#0a1017" stroke-width="6"/>
 
       <!-- Center ridge -->
-      <path d="M200 20 L200 190" stroke="#ff3a4d" stroke-width="3.5" opacity=".85" filter="url(#softGlow)"/>
+      <path d="M200 20 L200 190" stroke="#18b9d1" stroke-width="3.5" opacity=".85" filter="url(#softGlow)"/>
 
       <!-- Brow / eye sockets -->
       <path d="M110 125 Q145 175 185 200 L200 215 L215 200 Q255 175 290 125" fill="none" stroke="#080d14" stroke-width="16"/>
@@ -162,25 +162,25 @@ def face_data_uri():
       <path d="M295 215 L235 200 L210 230 L240 265 L285 250Z" fill="#080c12" stroke="#9ba6b1" stroke-width="4.5"/>
 
       <!-- Glowing red eyes -->
-      <path d="M118 225 L163 213 L180 232 L155 252 L125 245Z" fill="#ff1435" filter="url(#redGlow)"/>
-      <path d="M282 225 L237 213 L220 232 L245 252 L275 245Z" fill="#ff1435" filter="url(#redGlow)"/>
+      <path d="M118 225 L163 213 L180 232 L155 252 L125 245Z" fill="#11c8df" filter="url(#redGlow)"/>
+      <path d="M282 225 L237 213 L220 232 L245 252 L275 245Z" fill="#11c8df" filter="url(#redGlow)"/>
       <path d="M125 228 L162 218 L176 232" fill="none" stroke="#fff" stroke-width="2.2"/>
       <path d="M275 228 L238 218 L224 232" fill="none" stroke="#fff" stroke-width="2.2"/>
 
       <!-- Cheek / lower face plates -->
       <path d="M110 270 L165 275 L185 315 L150 355 L115 320Z" fill="url(#plate)" stroke="#101720" stroke-width="4.5"/>
       <path d="M290 270 L235 275 L215 315 L250 355 L285 320Z" fill="url(#plate)" stroke="#101720" stroke-width="4.5"/>
-      <path d="M115 285 L135 350 L165 380" fill="none" stroke="#ff2946" stroke-width="3.5" filter="url(#redGlow)"/>
-      <path d="M285 285 L265 350 L235 380" fill="none" stroke="#ff2946" stroke-width="3.5" filter="url(#redGlow)"/>
+      <path d="M115 285 L135 350 L165 380" fill="none" stroke="#25b8cf" stroke-width="3.5" filter="url(#redGlow)"/>
+      <path d="M285 285 L265 350 L235 380" fill="none" stroke="#25b8cf" stroke-width="3.5" filter="url(#redGlow)"/>
 
       <!-- Nose bridge -->
       <path d="M200 205 L175 280 L200 300 L225 280Z" fill="#111923" stroke="#7f8b98" stroke-width="4"/>
-      <path d="M170 305 Q200 318 230 305" fill="none" stroke="#ff334d" stroke-width="3.5" filter="url(#redGlow)"/>
+      <path d="M170 305 Q200 318 230 305" fill="none" stroke="#19c2d8" stroke-width="3.5" filter="url(#redGlow)"/>
 
       <!-- === TALKING MOUTH (this part moves) === -->
       <g id="mouth-opening">
         <path d="M155 320 Q200 338 245 320 L230 355 Q200 375 170 355Z" fill="#03060b" stroke="#9aa6b2" stroke-width="5"/>        <path d="M168 328 Q200 340 232 328 L222 348 Q200 360 178 348Z" fill="#05080d"/>
-        <path d="M175 330 Q200 340 225 330" fill="none" stroke="#ff354d" stroke-width="3" filter="url(#redGlow)"/>
+        <path d="M175 330 Q200 340 225 330" fill="none" stroke="#22c4d8" stroke-width="3" filter="url(#redGlow)"/>
       </g>
 
       <!-- Chin / jaw -->
@@ -241,31 +241,31 @@ def render_neural_core(face_uri, audio_b64=None):
     wave = "".join("<i></i>" for _ in range(48))
     html = """<!doctype html><html><head><meta charset="utf-8"><style>
       *{box-sizing:border-box} html,body{margin:0;background:transparent;color:#fff;font-family:Arial,sans-serif}
-      .core{height:570px;width:100%;position:relative;overflow:hidden;border:1px solid #8c2937;
-        background:radial-gradient(ellipse at 50% 44%,#390b14 0%,#19080d 48%,#080607 100%);
+      .core{height:570px;width:100%;position:relative;overflow:hidden;border:1px solid #c1e4ef;border-radius:22px;
+        background:radial-gradient(ellipse at 50% 42%,#ffffff 0%,#e9faff 48%,#e9eaff 100%);
         display:flex;flex-direction:column;align-items:center;justify-content:center;
-        box-shadow:inset 0 0 70px #ff20301c,0 0 24px #ff203018}
-      .label{position:absolute;top:17px;left:20px;color:#d34b5b;font:600 11px monospace;letter-spacing:4px}
-      .rings{position:absolute;width:min(72vw,440px);height:min(72vw,440px);border:1px solid #bd354555;border-radius:50%;
-        box-shadow:0 0 36px #ff233322,inset 0 0 36px #ff233318;animation:spin 28s linear infinite}
-      .rings:before,.rings:after{content:"";position:absolute;inset:20px;border:1px solid #c53b4b44;border-radius:50%}
+        box-shadow:inset 0 0 70px #6ed5e51c,0 12px 30px #578db51c}
+      .label{position:absolute;top:17px;left:20px;color:#398aa4;font:600 11px monospace;letter-spacing:3px}
+      .rings{position:absolute;width:min(72vw,440px);height:min(72vw,440px);border:1px solid #54bfd044;border-radius:50%;
+        box-shadow:0 0 36px #5bc9dc22,inset 0 0 36px #7cb9ee18;animation:spin 28s linear infinite}
+      .rings:before,.rings:after{content:"";position:absolute;inset:20px;border:1px solid #8c9fe044;border-radius:50%}
       .rings:after{inset:42px;border-style:dashed;animation:spin 18s linear infinite reverse}
       .avatar-zone{height:420px;width:100%;display:flex;align-items:center;justify-content:center;position:relative;z-index:2}
       .avatar{display:block;width:min(76%,440px);height:410px;object-fit:contain;
-        filter:drop-shadow(0 0 22px #ff263c70);animation:float 4s ease-in-out infinite,glow 3s ease-in-out infinite}
-      .avatar-fallback{font-size:230px;color:#ff4559;text-shadow:0 0 45px #ff3347}
+        filter:drop-shadow(0 0 22px #42bddb55);animation:float 4s ease-in-out infinite,glow 3s ease-in-out infinite}
+      .avatar-fallback{font-size:230px;color:#20aeca;text-shadow:0 0 45px #56cde0}
       /* The mouth is drawn inside the SVG face; no floating overlay is used. */
       .avatar{transform-origin:50% 50%}
-      .name{z-index:3;font:600 14px monospace;letter-spacing:9px;color:#fff;text-shadow:0 0 14px #ff3548}
-      .state{z-index:3;margin-top:11px;color:#ff827d;font:600 10px monospace;letter-spacing:5px}
+      .name{z-index:3;font:600 14px monospace;letter-spacing:9px;color:#244e72;text-shadow:0 0 14px #91dbea}
+      .state{z-index:3;margin-top:11px;color:#168eaa;font:600 10px monospace;letter-spacing:4px}
       .wave{height:38px;display:flex;align-items:center;justify-content:center;gap:3px;z-index:3;margin-top:7px}
-      .wave i{height:5px;width:3px;border-radius:3px;background:#ff5260;opacity:.72;animation:bars .8s ease-in-out infinite}
+      .wave i{height:5px;width:3px;border-radius:3px;background:#35b9cf;opacity:.72;animation:bars .8s ease-in-out infinite}
       .wave i:nth-child(3n){animation-delay:-.25s}.wave i:nth-child(4n){animation-delay:-.5s}
-      .core.speaking .wave i{animation-duration:.28s;background:#ff8a7c;box-shadow:0 0 9px #ff3347}
+      .core.speaking .wave i{animation-duration:.28s;background:#6c9df2;box-shadow:0 0 9px #49c5df}
       @keyframes bars{0%,100%{height:4px;opacity:.35}50%{height:26px;opacity:1}}
       @keyframes mouth{from{width:22px;height:3px}to{width:48px;height:9px}}
       @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
-      @keyframes glow{0%,100%{filter:drop-shadow(0 0 13px #ff263c55)}50%{filter:drop-shadow(0 0 28px #ff263cbb)}}
+      @keyframes glow{0%,100%{filter:drop-shadow(0 0 13px #42bddb55)}50%{filter:drop-shadow(0 0 28px #42bdddbb)}}
       @keyframes spin{to{transform:rotate(360deg)}}
       @media(max-width:700px){.core{height:470px}.avatar-zone{height:330px}.avatar{height:320px}.rings{width:300px;height:300px}.label{font-size:9px}}
     </style></head><body>
@@ -356,6 +356,36 @@ if "auth_user" not in st.session_state:
     # Do not render the AI workspace until authentication succeeds.
     st.stop()
 # CORE
+# Authenticated workspace theme: bright, welcoming, and futuristic.
+st.markdown("""
+<style>
+.stApp{background:radial-gradient(ellipse at 48% 5%,#e9f8ff 0%,#f4f8ff 42%,#eef2ff 100%)!important;color:#20334b!important}
+.block-container{max-width:1500px!important;padding:1rem 1.5rem 2rem!important}
+.topbar{background:rgba(255,255,255,.78);border:1px solid #d8e9f7;border-radius:18px;padding:15px 20px!important;margin-bottom:18px!important;box-shadow:0 8px 28px #6b9fc51a}
+.brand{color:#173b61!important;text-shadow:none!important}
+.brand small{color:#159bb6!important}
+.live-pill{background:#e5fbf5;border:1px solid #a9e9d9!important;color:#168b78!important;box-shadow:none!important}
+.clock{color:#24425e!important}.clock small{color:#4f8ba5!important}
+.panel,.stContainer{background:rgba(255,255,255,.84)!important;border:1px solid #d7e7f3!important;border-radius:18px!important;box-shadow:0 10px 30px #477ca012!important;color:#29435c!important}
+.panel-title{color:#168eaa!important;border-color:#d5e9f3!important}
+.center-stage{border:1px solid #c4e4f2!important;border-radius:24px!important;background:linear-gradient(145deg,#f7fdff,#e7f5ff 52%,#f2efff)!important;box-shadow:inset 0 0 55px #8ed6ee25,0 12px 35px #477ca018!important}
+.center-kicker{color:#368ba7!important}.core-name{color:#244e72!important;text-shadow:none!important}
+.core-state{color:#168eaa!important}
+.logline{color:#36536c!important;border-color:#e3eef5!important}.logtime{color:#1b9cb2!important}
+.command-hint{color:#65829a!important}
+.stChatMessage{background:#fff!important;border:1px solid #d9eaf4!important;border-radius:16px!important;box-shadow:0 4px 16px #5489a00c!important;color:#29435c!important}
+div[data-testid="stChatInput"]{background:#fff!important;border:1px solid #b9dce9!important;border-radius:18px!important;box-shadow:0 8px 26px #4a9bb51c!important}
+div[data-testid="stChatInput"] textarea,.stChatInput textarea{background:#fff!important;color:#203b55!important}
+div[data-testid="stAudioInput"]{background:#f6fcff!important;border:1px solid #c4e4f2!important;border-radius:12px!important}
+.stButton button,.stDownloadButton button{background:linear-gradient(110deg,#e5f8ff,#f0edff)!important;color:#23617d!important;border:1px solid #b9dce9!important;border-radius:11px!important;letter-spacing:.7px!important;box-shadow:0 4px 12px #5597b00c!important}
+.stButton button:hover,.stDownloadButton button:hover{background:linear-gradient(110deg,#c9f3f5,#e4ddff)!important;color:#174d70!important;border-color:#73c9d5!important}
+div[data-testid="stFileUploader"]{background:#f8fcff!important;border:1px dashed #9acddd!important;border-radius:13px!important}
+section[data-testid="stSidebar"]{background:#f4faff!important;border-right:1px solid #d5e8f4!important}
+section[data-testid="stSidebar"] *{color:#29435c}
+div[data-testid="stVerticalBlock"]{gap:.7rem}
+@media(max-width:900px){.block-container{padding:.6rem!important}.topbar{padding:10px!important}.brand{font-size:15px!important}.center-stage{min-height:390px}}
+</style>
+""", unsafe_allow_html=True)
 api_key = st.secrets.get("GEMINI_API_KEY")
 if not api_key:
     st.error("Gemini API key is missing. Add GEMINI_API_KEY to Streamlit Secrets.")
@@ -393,12 +423,12 @@ with centre:
     face = face_data_uri()
     render_neural_core(face, st.session_state.get("pending_audio_b64"))
     st.session_state.pop("pending_audio_b64", None)
-    st.markdown('<div class="panel-title" style="margin-top:14px">UNIFIED COMMAND // SEARCH & CHAT</div>', unsafe_allow_html=True)
+    st.markdown('<div class="panel-title" style="margin-top:14px">YOUR AI COMPANION // COMMAND CENTRE</div>', unsafe_allow_html=True)
     st.caption("Type a message, attach files, or use the microphone — all in one command bar.")
 
 with right:
-    st.markdown('<div class="panel-title">CONVERSATION</div>', unsafe_allow_html=True)
-    with st.container(height=430, border=True):
+    st.markdown('<div class="panel-title">CHAT WITH J.A.R.V.I.S.</div>', unsafe_allow_html=True)
+    with st.container(height=500, border=True):
         for item in st.session_state.history[-12:]:
             with st.chat_message(item["role"]):
                 st.write(item["text"])
