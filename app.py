@@ -91,6 +91,27 @@ div[data-testid="stAudioInput"]{background:#10090c;border:1px solid #84313e;bord
 div[data-testid="stFileUploader"]{background:#10090c;border:1px dashed #8d3a47;border-radius:5px;padding:5px;}
 .status-dot{color:#65e6a8}
 @media(max-width:900px){.block-container{padding:.5rem}.center-stage{min-height:390px}.brand{font-size:15px}.live-pill{padding:6px 10px;font-size:9px}}
+/* Premium authentication screen */
+.login-wrap{max-width:560px;margin:5vh auto 0;padding:0 12px;}
+.login-card{position:relative;overflow:hidden;background:linear-gradient(145deg,rgba(28,12,17,.98),rgba(8,7,10,.98));border:1px solid #8c2d3b;border-radius:14px;padding:30px 34px 26px;box-shadow:0 0 0 1px #ff33470d,0 18px 65px #000b,0 0 42px #ff33471c; text-align:center;}
+.login-card:before{content:"";position:absolute;top:0;left:12%;width:76%;height:1px;background:linear-gradient(90deg,transparent,#ff526b,transparent);box-shadow:0 0 16px #ff3347;}
+.login-orb{width:76px;height:76px;margin:0 auto 15px;border:1px solid #b43c50;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#50121f 0%,#17090e 68%);box-shadow:0 0 25px #ff334733,inset 0 0 20px #ff334722;position:relative;}
+.login-orb:after{content:"";position:absolute;inset:7px;border:1px dashed #ff657766;border-radius:50%;animation:loginSpin 18s linear infinite;}
+.login-orb span{font:700 27px Orbitron,sans-serif;color:#fff;text-shadow:0 0 14px #ff3347;}
+@keyframes loginSpin{to{transform:rotate(360deg)}}
+.login-kicker{font:600 9px Orbitron,sans-serif;letter-spacing:4px;color:#ff6878;margin-bottom:9px;}
+.login-heading{font:700 clamp(24px,4vw,32px) Orbitron,sans-serif;letter-spacing:4px;color:#fff;text-shadow:0 0 18px #ff334733;}
+.login-sub{font:500 13px Rajdhani,sans-serif;letter-spacing:1.2px;color:#bda6ab;margin:9px 0 22px;}
+.login-secure{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;margin-bottom:20px;border:1px solid #5b343b;border-radius:30px;background:#160d11;color:#d6b9be;font:600 9px Orbitron,sans-serif;letter-spacing:1.5px;}
+.login-secure i{width:6px;height:6px;border-radius:50%;background:#62e6a4;box-shadow:0 0 9px #62e6a4;display:inline-block;}
+div[data-testid="stForm"]{background:rgba(8,7,9,.48);border:1px solid #57232d;border-radius:9px;padding:19px 20px 15px;}
+div[data-testid="stForm"] label{color:#e9cbd0!important;font:600 11px Orbitron,sans-serif!important;letter-spacing:1.2px;}
+div[data-testid="stForm"] input{background:#090709!important;color:#fff!important;border:1px solid #66303a!important;border-radius:5px!important;}
+div[data-testid="stForm"] input:focus{border-color:#ff526b!important;box-shadow:0 0 0 1px #ff526b55!important;}
+div[data-testid="stForm"] button[kind="primaryFormSubmit"],div[data-testid="stForm"] button{width:100%;background:linear-gradient(100deg,#751b2b,#c32e43)!important;color:#fff!important;border:1px solid #ff6575!important;border-radius:5px!important;padding:11px!important;font:700 11px Orbitron,sans-serif!important;letter-spacing:2px!important;box-shadow:0 0 20px #ff334722!important;transition:all .2s ease;}
+div[data-testid="stForm"] button:hover{filter:brightness(1.18);box-shadow:0 0 26px #ff334755!important;transform:translateY(-1px);}
+.login-foot{margin-top:18px;padding-top:13px;border-top:1px solid #45202a;color:#92777e;font:500 9px Rajdhani,sans-serif;letter-spacing:2px;}
+@media(max-width:600px){.login-wrap{margin:2vh auto 0;padding:0 4px}.login-card{padding:24px 16px 20px}.login-heading{letter-spacing:2px}div[data-testid="stForm"]{padding:15px 12px 12px}}
 """
 st.markdown(f"<style>{CSS}</style>", unsafe_allow_html=True)
 
@@ -297,13 +318,25 @@ def render_neural_core(face_uri, audio_b64=None):
 
 # LOGIN
 if "auth_user" not in st.session_state:
-    st.markdown('<div class="topbar"><div class="brand">J.A.R.V.I.S. <small>PERSONAL AI SYSTEM</small></div><div class="live-pill">SECURE ACCESS</div><div class="clock">SYSTEM LOCKED</div></div>', unsafe_allow_html=True)
-    st.markdown("### Authentication required")
-    st.caption("J.A.R.V.I.S. core is standing by. Please sign in.")
-    with st.form("login_form"):
-        username = st.text_input("Operator ID")
-        password = st.text_input("Passphrase", type="password")
-        submitted = st.form_submit_button("AUTHORISE")
+    login_left, login_center, login_right = st.columns([1, 1.5, 1])
+    with login_center:
+        st.markdown(
+            '<div class="login-wrap"><div class="login-card">'
+            '<div class="login-orb"><span>J</span></div>'
+            '<div class="login-kicker">STARK-LEVEL PERSONAL INTERFACE</div>'
+            '<div class="login-heading">J.A.R.V.I.S.</div>'
+            '<div class="login-sub">JUST A RATHER VERY INTELLIGENT SYSTEM</div>'
+            '<div class="login-secure"><i></i> ENCRYPTED ACCESS // SYSTEM LOCKED</div>',
+            unsafe_allow_html=True,
+        )
+        with st.form("login_form"):
+            username = st.text_input("OPERATOR ID", placeholder="Enter your operator ID")
+            password = st.text_input("PASSPHRASE", type="password", placeholder="Enter your passphrase")
+            submitted = st.form_submit_button("AUTHORISE ACCESS", use_container_width=True)
+        st.markdown(
+            '<div class="login-foot">AUTHORISED PERSONNEL ONLY &nbsp; // &nbsp; MANEEL SYSTEMS</div></div></div>',
+            unsafe_allow_html=True,
+        )
     if submitted:
         attempts = st.session_state.get("login_attempts", 0)
         users = st.secrets.get("users", {})
