@@ -762,8 +762,12 @@ with st.sidebar:
         st.rerun()
     st.caption("API credentials are read from Streamlit Secrets and are not displayed here.")
 
-    # Open the planner as its own main-page view.
+    # Main workspace navigation.
     st.divider()
+    if st.session_state.get("active_page") == "planner":
+        if st.button("🤖  AI HOME", use_container_width=True, type="primary"):
+            st.session_state.active_page = "home"
+            st.rerun()
     if st.button("📅  MY PLANNER", use_container_width=True):
         st.session_state.active_page = "planner"
         st.rerun()
