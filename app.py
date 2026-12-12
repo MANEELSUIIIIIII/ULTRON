@@ -517,146 +517,150 @@ elif weather_error:
 else:
     st.caption("LIVE WEATHER // City not found. Try another city name.")
 
-# MAIN WORKSPACE — ROBOT CENTRE, CHAT RIGHT; CONTROLS LIVE IN SIDEBAR
-centre, right = st.columns([1.22, 1.0], gap="medium")
-
-with centre:
-    face = face_data_uri()
-    render_neural_core(face, st.session_state.get("pending_audio_b64"))
-    st.session_state.pop("pending_audio_b64", None)
-    st.markdown('<div class="panel-title" style="margin-top:14px">YOUR AI COMPANION // COMMAND CENTRE</div>', unsafe_allow_html=True)
-    st.caption("Type a message, attach files, or use the microphone — all in one command bar.")
-
-with right:
-    st.markdown('<div class="panel-title">CHAT WITH J.A.R.V.I.S.</div>', unsafe_allow_html=True)
-    with st.container(height=500, border=True):
-        for item in st.session_state.history[-12:]:
-            with st.chat_message(item["role"]):
-                st.write(item["text"])
-                if item.get("image_bytes"):
-                    st.image(item["image_bytes"], caption="Created by J.A.R.V.I.S.", use_container_width=True)
-                    st.download_button(
-                        "DOWNLOAD IMAGE",
-                        data=item["image_bytes"],
-                        file_name="jarvis_generated_image.png",
-                        mime="image/png",
-                        key=f"download_image_{len(st.session_state.history)}_{hashlib.sha256(item['image_bytes']).hexdigest()[:10]}",
-                    )
-
-# Global Streamlit chat input stays fixed at the bottom of the app viewport.
-chat_value = st.chat_input(
-    "Search or ask J.A.R.V.I.S. anything...",
-    key="jarvis_unified_input",
-    accept_file="multiple",
-    file_type=["pdf","png","jpg","jpeg","webp","txt","md","py","csv"],
-    accept_audio=True,
-    audio_sample_rate=16000,
-)
-prompt = chat_value.text if chat_value else None
-chat_files = chat_value.files if chat_value else []
-chat_audio = chat_value.audio if chat_value else None
-voice_ready = bool(chat_audio)
-
-# COMMAND PROCESSING
-if prompt or chat_files or voice_ready:
-    request_parts = []
-    user_label = prompt or ("📎 " + ", ".join(file.name for file in chat_files) if chat_files else "🎙️ Voice command received")
-    for attached in chat_files:
-        file_key = (attached.name, attached.size, hashlib.sha256(attached.getvalue()).hexdigest())
-        if file_key not in st.session_state.sent_files:
-            request_parts.append(file_to_part(attached))
-            st.session_state.sent_files.add(file_key)
-            add_log(f"File attached: {attached.name}")
-    if prompt:
-        request_parts.append(prompt)
-    if voice_ready:
-        request_parts.extend([types.Part.from_bytes(data=chat_audio.getvalue(), mime_type=chat_audio.type or "audio/wav"), "Transcribe and respond to the user's spoken request."])
-    st.session_state.history.append({"role":"user","text":user_label})
-    try:
-        image_request = bool(prompt and re.search(
-            r"\b(create|generate|make|draw|design)\b.*\b(image|picture|illustration|wallpaper|poster|artwork)\b",
-            prompt,
-            re.IGNORECASE,
-        ))
-        if image_request:
-            with st.spinner("J.A.R.V.I.S. is creating your image..."):
-                image_response = st.session_state.client.models.generate_images(
-                    model="imagen-3.0-generate-002",
-                    prompt=prompt,
-                    config=types.GenerateImagesConfig(number_of_images=1),
-                )
-                generated_images = getattr(image_response, "generated_images", None) or []
-                if not generated_images:
-                    raise RuntimeError("The image service returned no image. Please try a different prompt.")
-                image_bytes = generated_images[0].image.image_bytes
-            st.session_state.history.append({
-                "role": "assistant",
-                "text": "Your image is ready!",
-                "image_bytes": image_bytes,
-            })
-            add_log("Image generated successfully.")
+# TIMETABLE PAGE — opened from the MY PLANNER sidebar button.
+if st.session_state.get("active_page") == "planner":
+    st.markdown('<div class="topbar"><div class="brand">J.A.R.V.I.S.<small>PERSONAL PLANNER // TIMETABLE</small></div><div class="live-pill">PLANNER ONLINE</div></div>', unsafe_allow_html=True)
+    if st.button("← BACK TO HOME", key="planner_back_home"):
+        st.session_state.active_page = "home"
+        st.rerun()
+    st.session_state.setdefault("planner_schedule", [])
+    st.session_state.setdefault("planner_tasks", [])
+    day_order = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+    st.markdown("## 📅 WEEKLY TIMETABLE")
+    st.caption("Build your weekly class and activity schedule.")
+    with st.form("planner_schedule_form", clear_on_submit=True):
+        schedule_cols = st.columns(3)
+        schedule_day = schedule_cols[0].selectbox("DAY", day_order, key="planner_schedule_day")
+        schedule_time = schedule_cols[1].time_input("START TIME", value=datetime.strptime("08:00", "%H:%M").time(), key="planner_schedule_time")
+        schedule_subject = schedule_cols[2].text_input("SUBJECT / ACTIVITY", placeholder="e.g. Mathematics", key="planner_schedule_subject")
+        schedule_submit = st.form_submit_button("＋ ADD TO TIMETABLE", use_container_width=True)
+    if schedule_submit:
+        if schedule_subject.strip():
+            st.session_state.planner_schedule.append({"day": schedule_day, "time": schedule_time.strftime("%H:%M"), "subject": schedule_subject.strip()})
+            st.rerun()
         else:
-            with st.spinner("J.A.R.V.I.S. is processing your request..."):
-                response = st.session_state.chat.send_message(request_parts)
-                reply = response.text or "I received your request, but I could not generate a text response."
-                # Attach links returned by Google's live-search grounding metadata.
-                try:
-                    candidates = getattr(response, "candidates", None) or []
-                    metadata = getattr(candidates[0], "grounding_metadata", None) if candidates else None
-                    chunks = getattr(metadata, "grounding_chunks", None) or []
-                    source_lines = []
-                    seen_urls = set()
-                    for chunk in chunks:
-                        web_source = getattr(chunk, "web", None)
-                        url = getattr(web_source, "uri", None) if web_source else None
-                        title = getattr(web_source, "title", None) if web_source else None
-                        if url and url not in seen_urls:
-                            seen_urls.add(url)
-                            source_lines.append(f"- [{title or url}]({url})")
-                    if source_lines:
-                        reply += "\\n\\n**Sources**\\n" + "\\n".join(source_lines[:8])
-                except Exception:
-                    pass
-            st.session_state.history.append({"role":"assistant","text":reply})
-            if st.session_state.speak_replies:
-                try:
-                    st.session_state.pending_audio_b64 = make_speech_audio(reply)
-                except Exception:
-                    add_log("Voice synthesis unavailable; text response remains ready.")
-    except Exception as first_error:
-        # If the model rejects Google Search grounding at request time, retry once
-        # with a standard Gemini chat so ordinary assistant requests still work.
-        retry_error = None
-        if st.session_state.get("live_search_enabled"):
-            try:
-                st.session_state.chat = st.session_state.client.chats.create(
-                    model=MODEL,
-                    config=types.GenerateContentConfig(system_instruction=SYSTEM),
-                )
-                st.session_state.live_search_enabled = False
-                with st.spinner("J.A.R.V.I.S. is reconnecting in standard assistant mode..."):
-                    retry_response = st.session_state.chat.send_message(request_parts)
-                reply = retry_response.text or "I received your request, but I could not generate a text response."
-                add_log("Live Search was unavailable for this request. Switched to standard Gemini mode.")
-                st.session_state.history.append({"role":"assistant","text":reply})
-                if st.session_state.speak_replies:
-                    try:                        st.session_state.pending_audio_b64 = make_speech_audio(reply)
-                    except Exception:
-                        add_log("Voice synthesis unavailable; text response remains ready.")
+            st.warning("Enter a subject or activity first.")
+    if st.session_state.planner_schedule:
+        for idx, entry in sorted(enumerate(st.session_state.planner_schedule), key=lambda item: (day_order.index(item[1]["day"]), item[1]["time"])):
+            schedule_cols = st.columns([5, 1])
+            schedule_cols[0].markdown(f"**{entry['day']} · {entry['time']}**  \\n{entry['subject']}")
+            if schedule_cols[1].button("✕ REMOVE", key=f"delete_schedule_{idx}", help="Remove this timetable entry"):
+                st.session_state.planner_schedule.pop(idx)
                 st.rerun()
-            except Exception as fallback_error:
-                retry_error = fallback_error
+    else:
+        st.info("Your timetable is empty. Add your first class or activity above.")
+    st.divider()
+    st.markdown("## ✅ TASKS & TO-DO")
+    with st.form("planner_task_form", clear_on_submit=True):
+        task_cols = st.columns([3, 1])
+        task_text = task_cols[0].text_input("NEW TASK", placeholder="e.g. Finish science homework", key="planner_new_task")
+        task_due = task_cols[1].date_input("DUE DATE", value=datetime.now(ZoneInfo("Asia/Kolkata")).date(), key="planner_task_due")
+        task_submit = st.form_submit_button("＋ ADD TASK", use_container_width=True)
+    if task_submit:
+        if task_text.strip():
+            st.session_state.planner_tasks.append({"text": task_text.strip(), "due": task_due.isoformat(), "done": False})
+            st.rerun()
+        else:
+            st.warning("Type a task before adding it.")
+    if st.session_state.planner_tasks:
+        for idx, task in enumerate(st.session_state.planner_tasks):
+            task_cols = st.columns([5, 1])
+            checked = task_cols[0].checkbox(f"{task['text']} · {task['due']}", value=task["done"], key=f"planner_task_check_{idx}_{task['text'][:18]}")
+            st.session_state.planner_tasks[idx]["done"] = checked
+            if task_cols[1].button("✕", key=f"delete_task_{idx}", help="Delete this task"):
+                st.session_state.planner_tasks.pop(idx)
+                st.rerun()
+        completed = sum(1 for task in st.session_state.planner_tasks if task["done"])
+        st.caption(f"{completed} of {len(st.session_state.planner_tasks)} tasks completed")
+    else:
+        st.info("No tasks yet. Add something you want to get done.")
+else:
+    # MAIN WORKSPACE — ROBOT CENTRE, CHAT RIGHT; CONTROLS LIVE IN SIDEBAR
+    centre, right = st.columns([1.22, 1.0], gap="medium")
 
-        error_detail = retry_error or first_error
-        safe_detail = f"{type(error_detail).__name__}: {str(error_detail)[:260]}"
-        reply = (
-            "I could not reach the AI service, even after attempting "
-            "a standard-mode retry. Please check the API key, model availability, quota, "
-            "and connection. The technical error has been recorded."
-        )
-        st.session_state.history.append({"role":"assistant","text":reply})
-        add_log(f"AI request failed — {safe_detail}")
-    st.rerun()
+    with centre:
+        face = face_data_uri()
+        render_neural_core(face, st.session_state.get("pending_audio_b64"))
+        st.session_state.pop("pending_audio_b64", None)
+        st.markdown('<div class="panel-title" style="margin-top:14px">YOUR AI COMPANION // COMMAND CENTRE</div>', unsafe_allow_html=True)
+        st.caption("Type a message, attach files, or use the microphone — all in one command bar.")
+
+    with right:
+        st.markdown('<div class="panel-title">CHAT WITH J.A.R.V.I.S.</div>', unsafe_allow_html=True)
+        with st.container(height=500, border=True):
+            for item in st.session_state.history[-12:]:
+                with st.chat_message(item["role"]):
+                    st.write(item["text"])
+                    if item.get("image_bytes"):
+                        st.image(item["image_bytes"], caption="Created by J.A.R.V.I.S.", use_container_width=True)
+                        st.download_button(
+                            "DOWNLOAD IMAGE",
+                            data=item["image_bytes"],
+                            file_name="jarvis_generated_image.png",
+                            mime="image/png",
+                            key=f"download_image_{len(st.session_state.history)}_{hashlib.sha256(item['image_bytes']).hexdigest()[:10]}",
+                        )
+
+    # Global Streamlit chat input stays fixed at the bottom of the app viewport.
+    chat_value = st.chat_input(
+        "Search or ask J.A.R.V.I.S. anything...",
+        key="jarvis_unified_input",
+        accept_file="multiple",
+        file_type=["pdf","png","jpg","jpeg","webp","txt","md","py","csv"],
+        accept_audio=True,
+        audio_sample_rate=16000,
+    )
+    prompt = chat_value.text if chat_value else None
+    chat_files = chat_value.files if chat_value else []
+    chat_audio = chat_value.audio if chat_value else None
+    voice_ready = bool(chat_audio)
+
+    # COMMAND PROCESSING
+    if prompt or chat_files or voice_ready:
+        request_parts = []
+        user_label = prompt or ("📎 " + ", ".join(file.name for file in chat_files) if chat_files else "🎙️ Voice command received")
+        for attached in chat_files:
+            file_key = (attached.name, attached.size, hashlib.sha256(attached.getvalue()).hexdigest())
+            if file_key not in st.session_state.sent_files:
+                request_parts.append(file_to_part(attached))
+                st.session_state.sent_files.add(file_key)
+                add_log(f"File attached: {attached.name}")
+        if prompt:
+            request_parts.append(prompt)
+        if voice_ready:
+            request_parts.extend([types.Part.from_bytes(data=chat_audio.getvalue(), mime_type=chat_audio.type or "audio/wav"), "Transcribe and respond to the user's spoken request."])
+        st.session_state.history.append({"role":"user","text":user_label})
+        try:
+            image_request = bool(prompt and re.search(
+                r"\b(create|generate|make|draw|design)\b.*\b(image|picture|illustration|wallpaper|poster|artwork)\b",
+                prompt,
+                re.IGNORECASE,
+            ))
+            if image_request:
+                with st.spinner("J.A.R.V.I.S. is creating your image..."):
+                    image_response = st.session_state.client.models.generate_images(
+                        model="imagen-3.0-generate-002",
+                        prompt=prompt,
+                        config=types.GenerateImagesConfig(number_of_images=1),
+                    )
+                    generated_images = getattr(image_response, "generated_images", None) or []
+                    if not generated_images:
+                        raise RuntimeError("The image service returned no image. Please try a different prompt.")
+                    image_bytes = generated_images[0].image.image_bytes
+                st.session_state.history.append({
+                    "role": "assistant",
+                    "text": "Your image is ready!",
+                    "image_bytes": image_bytes,
+                })
+                add_log("Image generated successfully    # Planner is a separate page, not an expanded sidebar panel.
+    st.divider()
+    if st.button("📅  MY PLANNER", use_container_width=True):
+        st.session_state.active_page = "planner"
+        st.rerun()
+
+sion_state.history.append({"role":"assistant","text":reply})
+            add_log(f"AI request failed — {safe_detail}")
+        st.rerun()
 
 
 with st.sidebar:
