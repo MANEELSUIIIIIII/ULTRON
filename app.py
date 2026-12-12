@@ -258,45 +258,99 @@ def render_neural_core(face_uri, audio_b64=None):
         if(stage && canvas){
           try{
             const scene=new THREE.Scene();
-            const camera=new THREE.PerspectiveCamera(32,stage.clientWidth/Math.max(stage.clientHeight,1),0.1,100);
-            camera.position.set(0,1.0,7.2);
+            const camera=new THREE.PerspectiveCamera(38,stage.clientWidth/Math.max(stage.clientHeight,1),0.1,100);
             const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
             renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
             renderer.setSize(stage.clientWidth,stage.clientHeight,false);
             renderer.outputColorSpace=THREE.SRGBColorSpace;
             renderer.toneMapping=THREE.ACESFilmicToneMapping;
-            scene.add(new THREE.HemisphereLight(0xdff6ff,0x263c58,2.0));
-            const key=new THREE.DirectionalLight(0xffffff,2.6);key.position.set(3,5,6);scene.add(key);
-            const fill=new THREE.DirectionalLight(0x65c9ee,1.2);fill.position.set(-4,2,-3);scene.add(fill);
+            renderer.toneMappingExposure=1.15;
+            scene.add(new THREE.HemisphereLight(0xeaf8ff,0x526b86,2.2));
+            const key=new THREE.DirectionalLight(0xffffff,2.8);key.position.set(3,5,6);scene.add(key);
+            const fill=new THREE.DirectionalLight(0x69c8ff,1.7);fill.position.set(-4,2,-3);scene.add(fill);
+            const rim=new THREE.DirectionalLight(0xb5e7ff,1.0);rim.position.set(0,3,-5);scene.add(rim);
             const loader=new GLTFLoader();
             loader.setMeshoptDecoder(MeshoptDecoder);
             loader.load('https://models.codelove.in/library/q-robot/robot.glb',(gltf)=>{
               const robot=gltf.scene;
+              robot.updateMatrixWorld(true);
               const box=new THREE.Box3().setFromObject(robot);
               const center=box.getCenter(new THREE.Vector3());
               const size=box.getSize(new THREE.Vector3());
+              const height=Math.max(size.y,0.001);
+              const scale=3.15/height;
               robot.position.sub(center);
-              const maxDim=Math.max(size.x,size.y,size.z)||1;
-              robot.scale.setScalar(3.5/maxDim);
-              scene.add(robot);
-              loading.textContent='';
+              robot.scale.setScalar(scale);
+
+              // Re-tint the original yellow materials into a soft blue-and-white palette.
+              robot.traverse((node)=>{
+                if(!node.isMesh)return;
+                node.frustumCulled=false;
+                const mats=Array.isArray(node.material)?node.material:[node.material];
+                const updated=mats.map((original)=>{
+                  if(!original)return original;
+                  const mat=original.clone();
+                  const label=((node.name||'')+' '+(mat.name||'')).toLowerCase();
+                  if(/eye|pupil|screen|display|glass/.test(label)){
+                    mat.color.set('#b9f1ff');
+                    if('emissive' in mat){mat.emissive.set('#247da8');mat.emissiveIntensity=0.22;}
+                  }else if(/face|head|white|light/.test(label)){
+                    mat.color.set('#e5f5ff');
+                  }else{
+                    mat.color.set('#72bde8');
+                  }
+                  mat.needsUpdate=true;
+                  return mat;
+                });
+                node.material=Array.isArray(node.material)?updated:updated[0];
+              });
+
+              const motionRoot=new THREE.Group();
+              motionRoot.add(robot);
+              scene.add(motionRoot);
+              const scaledWidth=size.x*scale, scaledHeight=size.y*scale;
+              const fov=camera.fov*Math.PI/180;
+              const fitHeight=(scaledHeight/2)/Math.tan(fov/2);
+              const fitWidth=(scaledWidth/2)/Math.tan(fov/2)/Math.max(camera.aspect,0.5);
+              const distance=Math.max(fitHeight,fitWidth)*1.48;
+              camera.position.set(0,scaledHeight*0.035,Math.max(distance,4.6));
+              camera.lookAt(0,0,0);
+              camera.near=0.1;camera.far=100;camera.updateProjectionMatrix();
+
+              let mixer=null;
+              if(gltf.animations&&gltf.animations.length){
+                mixer=new THREE.AnimationMixer(robot);
+                const clips=gltf.animations;
+                const idle=clips.find(c=>/idle|stand|breath/i.test(c.name))||clips[0];
+                mixer.clipAction(idle).reset().fadeIn(0.35).play();
+                loading.textContent='FRIENDLY ROBOT ONLINE';
+              }else{
+                loading.textContent='FRIENDLY ROBOT ONLINE';
+              }
               const clock=new THREE.Clock();
               function render(){
                 requestAnimationFrame(render);
-                robot.rotation.y=Math.sin(clock.elapsedTime*0.35)*0.16;
-                robot.position.y=Math.sin(clock.elapsedTime*1.1)*0.035;
+                const t=clock.getElapsedTime();
+                if(mixer)mixer.update(Math.min(clock.getDelta(),0.05));
+                motionRoot.rotation.y=Math.sin(t*0.55)*0.22;
+                motionRoot.rotation.z=Math.sin(t*0.8)*0.025;
+                motionRoot.position.y=Math.sin(t*1.35)*0.055;
                 renderer.render(scene,camera);
               }
               render();
             },(event)=>{
-              if(event.total)loading.textContent='LOADING ROBOT '+Math.round(event.loaded/event.total*100)+'%';
+              if(event.total)loading.textContent='LOADING FRIENDLY ROBOT '+Math.round(event.loaded/event.total*100)+'%';
             },(error)=>{
               console.error('JARVIS robot model failed to load',error);
               loading.textContent='ROBOT MODEL COULD NOT LOAD — CHECK CONNECTION';
             });
             new ResizeObserver(()=>{
               const w=stage.clientWidth,h=stage.clientHeight;
-              if(w&&h){camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);}
+              if(w&&h){
+                camera.aspect=w/h;
+                camera.updateProjectionMatrix();
+                renderer.setSize(w,h,false);
+              }
             }).observe(stage);
           }catch(error){
             console.error('JARVIS 3D setup failed',error);
