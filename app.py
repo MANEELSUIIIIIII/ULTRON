@@ -932,15 +932,26 @@ else:
         st.rerun()
 
 
-# Apply the selected visual preset without changing the robot or chat layout.
-theme_name = st.session_state.get("assistant_theme", "Ocean Blue")
-theme_css = {
+# Keep theme changes inside a Streamlit fragment so switching colours does not
+# rerun the robot renderer, chat history, recorder, and other expensive components.
+THEME_CSS = {
     "Ocean Blue": "",
     "Violet": "<style>.stApp{background:radial-gradient(ellipse at 48% 5%,#38285e 0%,#171d38 52%,#0b1222 100%)!important}.panel,.stContainer{border-color:#574b82!important}.panel-title{color:#c1a5ff!important}.center-stage{border-color:#7763ad!important;background:linear-gradient(145deg,#3b315f,#202747 55%,#26304c)!important}.stButton button{border-color:#7663a9!important;background:linear-gradient(110deg,#493d70,#39466f)!important}</style>",
     "Midnight": "<style>.stApp{background:radial-gradient(ellipse at 48% 5%,#253344 0%,#101722 52%,#070b12 100%)!important}.panel,.stContainer{background:rgba(13,22,34,.96)!important;border-color:#425267!important}.panel-title{color:#9bb6d0!important}.center-stage{border-color:#53677d!important;background:linear-gradient(145deg,#24384b,#142235 55%,#18243a)!important}</style>",
 }
-if theme_css.get(theme_name):
-    st.markdown(theme_css[theme_name], unsafe_allow_html=True)
+
+@st.fragment
+def render_theme_picker():
+    st.session_state.setdefault("assistant_theme", "Ocean Blue")
+    selected_theme = st.selectbox(
+        "INTERFACE THEME",
+        ["Ocean Blue", "Violet", "Midnight"],
+        index=["Ocean Blue", "Violet", "Midnight"].index(st.session_state.assistant_theme),
+        key="feature_theme_picker",
+    )
+    st.session_state.assistant_theme = selected_theme
+    if THEME_CSS.get(selected_theme):
+        st.markdown(THEME_CSS[selected_theme], unsafe_allow_html=True)
 
 with st.sidebar:
     st.markdown("### SYSTEM SETTINGS")
@@ -967,12 +978,7 @@ with st.sidebar:
         index=["Friendly", "Professional", "Playful", "J.A.R.V.I.S."].index(st.session_state.assistant_personality),
         key="feature_personality_picker",
     )
-    st.session_state.assistant_theme = st.selectbox(
-        "INTERFACE THEME",
-        ["Ocean Blue", "Violet", "Midnight"],
-        index=["Ocean Blue", "Violet", "Midnight"].index(st.session_state.assistant_theme),
-        key="feature_theme_picker",
-    )
+    render_theme_picker()
     st.session_state.session_memory_notes = st.text_area(
         "APPROVED MEMORY NOTES",
         value=st.session_state.session_memory_notes,
