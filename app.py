@@ -168,6 +168,20 @@ div[data-testid="stForm"] button[kind="primaryFormSubmit"],div[data-testid="stFo
 div[data-testid="stForm"] button:hover{filter:brightness(1.12);box-shadow:0 0 30px rgba(56,189,248,.4)!important}
 .login-foot{border-top:1px solid rgba(105,184,224,.2)!important;color:#86a9c0!important;letter-spacing:2px!important}
 @media(max-width:600px){.login-wrap{margin:2vh auto 0!important}.login-card{padding:26px 17px 22px!important}.login-heading{letter-spacing:2px!important}div[data-testid="stForm"]{padding:15px 12px!important}}
+/* Translucent Iron Man + Ultron artwork framing the login card. */
+.login-wrap{position:relative!important;z-index:1!important}
+.login-character{position:fixed!important;bottom:0!important;width:31vw!important;max-width:430px!important;height:76vh!important;
+  background-repeat:no-repeat!important;background-position:center bottom!important;background-size:contain!important;
+  pointer-events:none!important;z-index:0!important;filter:drop-shadow(0 0 22px rgba(74,190,255,.22))!important}
+.login-character.ironman{left:1.5vw!important;
+  background-image:url("https://upload.wikimedia.org/wikipedia/commons/0/0b/Iron_Man_transparent_background.png")!important;
+  opacity:.23!important}
+.login-character.ultron{right:1.5vw!important;
+  background-image:url("https://pnggallery.com/wp-content/uploads/ultron-01.png")!important;
+  opacity:.18!important;filter:drop-shadow(0 0 24px rgba(65,175,255,.3))!important}
+.login-card{position:relative!important;z-index:2!important;background:linear-gradient(145deg,rgba(15,37,59,.91),rgba(6,18,32,.94))!important}
+@media(max-width:900px){.login-character{width:35vw!important;height:55vh!important;opacity:.13!important}.login-character.ironman{left:-4vw!important}.login-character.ultron{right:-4vw!important}}
+@media(max-width:600px){.login-character{height:42vh!important;width:40vw!important;opacity:.10!important}}
 """
 st.markdown(f"<style>{CSS}</style>", unsafe_allow_html=True)
 
@@ -449,7 +463,7 @@ if "auth_user" not in st.session_state:
     login_left, login_center, login_right = st.columns([1, 1.5, 1])
     with login_center:
         st.markdown(
-            '<div class="login-wrap"><div class="login-card">'
+            '<div class="login-wrap"><div class="login-character ironman" aria-hidden="true"></div><div class="login-character ultron" aria-hidden="true"></div><div class="login-card">'
             '<div class="login-orb"><span>J</span></div>'
             '<div class="login-kicker">STARK-LEVEL PERSONAL INTERFACE</div>'
             '<div class="login-heading">J.A.R.V.I.S.</div>'
