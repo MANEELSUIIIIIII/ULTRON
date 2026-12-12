@@ -420,7 +420,7 @@ div[data-testid="stTextInput"] input{background:#172d43!important;color:#e5f0ff!
 .command-hint{color:#65829a!important}
 .stChatMessage{background:#1a2c43!important;border:1px solid #35516d!important;border-radius:16px!important;box-shadow:0 4px 16px #0002!important;color:#dceafa!important}
 div[data-testid="stChatInput"]{background:#1a2c43!important;border:1px solid #4c7891!important;border-radius:18px!important;box-shadow:0 8px 26px #4a9bb51c!important}
-div[data-testid="stChatInput"] textarea,.stChatInput textarea{background:#1a2c43!important;color:#203b55!important}
+div[data-testid="stChatInput"] textarea,.stChatInput textarea{background:#1a2c43!important;color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;caret-color:#ffffff!important} div[data-testid="stChatInput"] textarea::placeholder,.stChatInput textarea::placeholder{color:#a9bfd2!important;-webkit-text-fill-color:#a9bfd2!important;opacity:1!important}
 div[data-testid="stAudioInput"]{background:#172d43!important;border:1px solid #365d7c!important;border-radius:12px!important}
 .stButton button,.stDownloadButton button{background:linear-gradient(110deg,#244c68,#344367)!important;color:#e3f5ff!important;border:1px solid #4c7891!important;border-radius:11px!important;letter-spacing:.7px!important;box-shadow:0 4px 12px #5597b00c!important}
 .stButton button:hover,.stDownloadButton button:hover{background:linear-gradient(110deg,#30677a,#4b5480)!important;color:#ffffff!important;border-color:#79cbd4!important}
