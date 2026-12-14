@@ -52,6 +52,14 @@ CSS = """
 :root { --red:#ff3347; --bg:#080708; --panel:#100b0d; --line:#69202b; --muted:#a58e92; --green:#58e6a5; }
 .stApp { background:radial-gradient(ellipse at 50% 35%,#26090e 0%,#100609 43%,#050405 100%); color:#f5e9eb; }
 header[data-testid="stHeader"] {background:transparent;} footer{visibility:hidden;}
+/* Hide only Streamlit Cloud's top-right Fork and GitHub actions. */
+header[data-testid="stHeader"] a[href*="github.com"],
+header[data-testid="stHeader"] a[aria-label*="Fork" i],
+header[data-testid="stHeader"] button[aria-label*="Fork" i],
+header[data-testid="stHeader"] [title*="Fork" i],
+header[data-testid="stHeader"] [data-testid*="fork" i] {
+  display:none!important;
+}
 .block-container{max-width:100%;padding:.65rem 1.1rem 1.3rem;}
 section[data-testid="stSidebar"]{background:#0b0709;border-right:1px solid var(--line);}
 div[data-testid="stVerticalBlock"]{gap:.55rem;}
