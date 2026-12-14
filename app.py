@@ -53,6 +53,20 @@ CSS = """
 .stApp { background:radial-gradient(ellipse at 50% 35%,#26090e 0%,#100609 43%,#050405 100%); color:#f5e9eb; }
 header[data-testid="stHeader"] {background:transparent;} footer{visibility:hidden;}
 
+/* Remove Streamlit's bottom-right "Made with Streamlit" badge. */
+footer,
+div[data-testid="stDecoration"],
+div[class*="viewerBadge"],
+a[class*="viewerBadge"],
+iframe[title*="streamlit"],
+#MainMenu {
+  display:none!important;
+  visibility:hidden!important;
+  height:0!important;
+  pointer-events:none!important;
+}
+
+
 /* Hide the Streamlit Cloud toolbar that displays Fork and GitHub controls. */
 div[data-testid="stToolbar"],
 div[data-testid="stToolbarActions"],
