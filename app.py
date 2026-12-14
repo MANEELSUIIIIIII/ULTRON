@@ -52,6 +52,18 @@ CSS = """
 :root { --red:#ff3347; --bg:#080708; --panel:#100b0d; --line:#69202b; --muted:#a58e92; --green:#58e6a5; }
 .stApp { background:radial-gradient(ellipse at 50% 35%,#26090e 0%,#100609 43%,#050405 100%); color:#f5e9eb; }
 header[data-testid="stHeader"] {background:transparent;} footer{visibility:hidden;}
+
+/* Hide the Streamlit Cloud toolbar that displays Fork and GitHub controls. */
+div[data-testid="stToolbar"],
+div[data-testid="stToolbarActions"],
+div[data-testid="stStatusWidget"] {
+  display:none!important;
+  visibility:hidden!important;
+  height:0!important;
+  min-height:0!important;
+  pointer-events:none!important;
+}
+
 /* Hide only Streamlit Cloud's top-right Fork and GitHub actions. */
 header[data-testid="stHeader"] a[href*="github.com"],
 header[data-testid="stHeader"] a[aria-label*="Fork" i],
