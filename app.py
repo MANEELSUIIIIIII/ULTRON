@@ -1,5 +1,6 @@
 import base64
 import hashlib
+import html
 import json
 import hmac
 import io
@@ -218,6 +219,58 @@ div[data-testid="stForm"] button:hover{filter:brightness(1.12);box-shadow:0 0 30
 @media(max-width:600px){.login-character{height:43vh!important;width:42vw!important;opacity:.16!important}}
 """
 st.markdown(f"<style>{CSS}</style>", unsafe_allow_html=True)
+
+def meshy_api_request(method, path, api_key, payload=None, timeout=35):
+    """Call Meshy's v2 API without exposing the API key to the browser."""
+    endpoint = "https://api.meshy.ai/openapi/v2" + path
+    body = json.dumps(payload).encode("utf-8") if payload is not None else None
+    request = Request(endpoint, data=body, method=method, headers={
+        "Authorization": f"Bearer {api_key}",
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+    })
+    try:
+        with urlopen(request, timeout=timeout) as response:
+            return json.loads(response.read().decode("utf-8"))
+    except Exception as exc:
+        detail = ""
+        try:
+            detail = exc.read().decode("utf-8", errors="replace")[:700]
+        except Exception:
+            detail = str(exc)[:700]
+        raise RuntimeError(detail or str(exc)) from exc
+
+def generate_meshy_text_model(prompt, api_key, progress_callback=None):
+    """Create a textured GLB with Meshy v2 and poll its task status."""
+    created = meshy_api_request("POST", "/text-to-3d", api_key, {
+        "prompt": prompt[:800],
+        "ai_model": "meshy-7.5",
+        "should_texture": True,
+        "texture_model": "meshy-7",
+        "enable_pbr": True,
+        "target_formats": ["glb"],
+    })
+    task_id = created.get("id") or created.get("result")
+    if not task_id:
+        raise RuntimeError("The 3D service did not return a task ID.")
+    task = created
+    for _ in range(48):
+        status = str(task.get("status", "PENDING")).upper()
+        progress = int(task.get("progress") or 0)
+        if progress_callback:
+            progress_callback(progress, status)
+        if status == "SUCCEEDED":
+            output = task.get("output") or {}
+            urls = output.get("model_urls") or task.get("model_urls") or {}
+            if not urls.get("glb"):
+                raise RuntimeError("The model finished, but no GLB download was returned.")
+            return {"task_id": task_id, "glb_url": urls["glb"], "thumbnail_url": output.get("thumbnail_url") or task.get("thumbnail_url"), "prompt": prompt}
+        if status in ("FAILED", "CANCELED", "EXPIRED"):
+            error = task.get("task_error") or task.get("error") or "The 3D generation task did not complete."
+            raise RuntimeError(str(error)[:700])
+        time.sleep(5)
+        task = meshy_api_request("GET", f"/tasks/{task_id}", api_key)
+    raise TimeoutError(f"Generation is still running. Task ID: {task_id}. You can retry checking it later.")
 
 def face_data_uri():
     """Three.js stage for the friendly rigged GLB robot; Meshopt decoding is enabled."""
@@ -790,6 +843,66 @@ if st.session_state.get("active_page") == "planner":
             st.caption(f"{completed_tasks} of {len(st.session_state.planner_tasks)} tasks completed")
         else:
             st.info("No tasks yet. Add something you want to get done.")
+elif st.session_state.get("active_page") == "3d_studio":
+    st.markdown("""
+    <style>
+    .studio-hero{padding:24px 28px;border:1px solid #367ba7;border-radius:14px;background:linear-gradient(120deg,#0b2941,#0b1727 68%,#102c46);margin-bottom:18px;box-shadow:0 0 28px #28a9ef18 inset;}
+    .studio-hero h1{font:700 clamp(24px,3vw,36px) Orbitron,sans-serif;color:#f2fbff;margin:0;}
+    .studio-hero p{font:500 13px Rajdhani,sans-serif;color:#b6d9ed;letter-spacing:1.5px;margin:8px 0 0;}
+    </style>
+    """, unsafe_allow_html=True)
+    back_col, heading_col = st.columns([1, 4], gap="medium")
+    with back_col:
+        st.write("")
+        if st.button("← AI HOME", key="studio_back_home", type="primary", use_container_width=True):
+            st.session_state.active_page = "home"
+            st.rerun()
+    with heading_col:
+        st.markdown('<div class="studio-hero"><h1>3D MODEL STUDIO</h1><p>TEXT TO 3D · INTERACTIVE PREVIEW · GLB EXPORT</p></div>', unsafe_allow_html=True)
+    st.markdown("### ✨ Create a 3D model from a description")
+    st.caption("Describe an object, character, creature, prop, or game asset. Generate a textured 3D model you can rotate and inspect.")
+    mesh_prompt = st.text_area("DESCRIBE YOUR 3D MODEL", key="mesh_prompt_input", height=115, max_chars=800, placeholder="Example: A friendly small blue robot mascot with rounded panels, glowing cyan eyes, smooth plastic materials, full body, standing pose, isolated object.")
+    mesh_key = st.secrets.get("MESHY_API_KEY", "")
+    st.caption("Generation uses Meshy API credits. Costs depend on the selected service model and account. The API key stays in Streamlit Secrets and is never shown here.")
+    if not mesh_key:
+        st.info("3D generation is ready to connect. Add MESHY_API_KEY to your Streamlit app's Secrets to enable generation. An account owner/adult should manage the API account, key, and any paid credits.")
+    generate_clicked = st.button("✦  GENERATE 3D MODEL", type="primary", use_container_width=True, disabled=not bool(mesh_key) or not bool(mesh_prompt.strip()))
+    if generate_clicked:
+        status_box = st.status("Connecting to the 3D generation service…", expanded=True)
+        progress_bar = st.progress(0)
+        status_text = st.empty()
+        try:
+            def update_mesh_progress(progress, status):
+                progress_bar.progress(max(0, min(100, progress)))
+                status_text.caption(f"MODEL STATUS // {status} · {progress}%")
+                status_box.update(label=f"Generating your 3D model… {progress}%", state="running")
+            with st.spinner("Building geometry and materials…"):
+                result = generate_meshy_text_model(mesh_prompt.strip(), mesh_key, update_mesh_progress)
+            st.session_state.latest_3d_model = result
+            status_box.update(label="Your 3D model is ready!", state="complete", expanded=False)
+            st.rerun()
+        except Exception as exc:
+            status_box.update(label="3D generation could not be completed", state="error")
+            st.error(f"{type(exc).__name__}: {str(exc)[:700]}")
+    model_result = st.session_state.get("latest_3d_model")
+    if model_result:
+        st.divider()
+        st.markdown("### 🧊 MODEL VIEWER")
+        st.caption(model_result.get("prompt", "Generated 3D model"))
+        model_url = model_result.get("glb_url", "")
+        if model_url:
+            safe_model_url = html.escape(model_url, quote=True)
+            viewer_html = (
+                '<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1">'
+                '<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>'
+                '<style>html,body{margin:0;background:transparent;height:100%;overflow:hidden}model-viewer{width:100%;height:520px;background:radial-gradient(ellipse at center,#17334c,#07111d);border:1px solid #347ba5;border-radius:14px;--poster-color:transparent}</style>'
+                '</head><body><model-viewer src="' + safe_model_url + '" camera-controls auto-rotate rotation-per-second="22deg" shadow-intensity="1" exposure="1" environment-image="neutral" interaction-prompt="auto" ar></model-viewer></body></html>'
+            )
+            components.html(viewer_html, height=540, scrolling=False)
+            st.markdown("[Download your 3D model (.GLB)](" + model_url + ")")
+        if model_result.get("thumbnail_url"):
+            st.image(model_result["thumbnail_url"], caption="Generated model preview", width=260)
+        st.caption("Download the model before the provider's temporary asset link expires.")
 else:
     # MAIN WORKSPACE — ROBOT CENTRE, CHAT RIGHT; CONTROLS LIVE IN SIDEBAR
     centre, right = st.columns([1.22, 1.0], gap="medium")
@@ -1032,6 +1145,13 @@ with st.sidebar:
         if st.button("🤖  AI HOME", use_container_width=True, type="primary"):
             st.session_state.active_page = "home"
             st.rerun()
+    if st.session_state.get("active_page") == "3d_studio":
+        if st.button("🤖  AI HOME", use_container_width=True, type="primary"):
+            st.session_state.active_page = "home"
+            st.rerun()
+    if st.button("🧊  3D MODEL STUDIO", use_container_width=True):
+        st.session_state.active_page = "3d_studio"
+        st.rerun()
     if st.button("📅  MY PLANNER", use_container_width=True):
         st.session_state.active_page = "planner"
         st.rerun()
